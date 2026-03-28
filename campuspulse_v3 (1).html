@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusPulse — VIT Chennai</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#03050d;--surface:#07091a;--surface2:#0d1128;--surface3:#111830;
+  --card:rgba(255,255,255,0.03);--card2:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --accent:#4f8ef7;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f472b6;--accent5:#fbbf24;--accent6:#fb923c;
+  --text:#eef2ff;--text2:#c8d3f0;--muted:#6b7a9a;--muted2:#8892a4;
+  --sidebar-w:252px;
+  --font-d:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+  --r:14px;--rs:9px;--rx:6px;
+  --tr:all 0.26s cubic-bezier(0.4,0,0.2,1);
+  --sh:0 8px 32px rgba(0,0,0,0.4);
+  --shx:0 24px 64px rgba(0,0,0,0.6);
+}
+body.light{
+  --bg:#f0f4ff;--surface:#fff;--surface2:#f4f7ff;--surface3:#edf1ff;
+  --card:rgba(0,0,0,0.03);--card2:rgba(0,0,0,0.05);
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.13);
+  --text:#0f172a;--text2:#1e293b;--muted:#64748b;--muted2:#94a3b8;
+}
+html,body{height:100%;scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);overflow-x:hidden;transition:background .3s,color .3s;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:rgba(79,142,247,0.3);border-radius:4px;}
+
+/* ── CURSOR ── */
+.cursor{width:9px;height:9px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:99999;mix-blend-mode:screen;transition:transform .07s;}
+.cursor-ring{width:30px;height:30px;border:1.5px solid rgba(79,142,247,0.4);border-radius:50%;position:fixed;pointer-events:none;z-index:99998;transition:transform .13s;}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none !important;min-height:100vh;}
+.page.active{display:block !important;}
+#app-shell{flex-direction:row;height:100vh;overflow:hidden;}
+#app-shell.active{display:flex !important;}
+
+/* ── LOADER ── */
+#gl{position:fixed;inset:0;background:var(--bg);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease;}
+#gl.hide{opacity:0;pointer-events:none;}
+.ll{font-family:var(--font-d);font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:32px;}
+.lb{width:160px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.lf{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:lfill 2s ease forwards;}
+@keyframes lfill{to{width:100%;}}
+.ls{margin-top:12px;font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;}
+
+/* ── LANDING NAV ── */
+.lnav{position:fixed;top:0;left:0;right:0;z-index:200;padding:16px 56px;display:flex;align-items:center;justify-content:space-between;background:rgba(3,5,13,0.8);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+body.light .lnav{background:rgba(240,244,255,0.88);}
+.nlogo{font-family:var(--font-d);font-size:19px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;}
+.nlinks{display:flex;gap:28px;list-style:none;}
+.nlinks a{color:var(--muted2);font-size:13px;font-weight:500;cursor:pointer;transition:var(--tr);}
+.nlinks a:hover{color:var(--text);}
+.nright{display:flex;gap:10px;align-items:center;}
+.btn{padding:8px 18px;border-radius:var(--rs);font-family:var(--font-b);font-size:13px;font-weight:500;cursor:pointer;transition:var(--tr);border:none;display:inline-flex;align-items:center;gap:7px;}
+.btn-g{background:transparent;border:1px solid var(--border2);color:var(--text);}
+.btn-g:hover{border-color:var(--accent);color:var(--accent);}
+.btn-p{background:linear-gradient(135deg,var(--accent),#3a7de8);color:#fff;box-shadow:0 4px 18px rgba(79,142,247,0.3);}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(79,142,247,0.48);}
+.btn-lg{padding:14px 30px;font-size:15px;font-weight:600;border-radius:var(--r);}
+.bico{width:34px;height:34px;border-radius:var(--rs);background:var(--card);border:1px solid var(--border);color:var(--muted2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:var(--tr);}
+.bico:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 56px 80px;position:relative;overflow:hidden;}
+.hbg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 62% 35%,rgba(79,142,247,.09) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 12% 75%,rgba(167,139,250,.06) 0%,transparent 55%);}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(79,142,247,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,.04) 1px,transparent 1px);background-size:70px 70px;mask-image:radial-gradient(ellipse 100% 100% at 50% 50%,black 0%,transparent 72%);}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);animation:obf 9s ease-in-out infinite;}
+.o1{width:520px;height:520px;right:-80px;top:-80px;background:rgba(79,142,247,.07);animation-delay:0s;}
+.o2{width:360px;height:360px;left:-50px;bottom:-50px;background:rgba(167,139,250,.06);animation-delay:-3s;}
+@keyframes obf{0%,100%{transform:translate(0,0);}50%{transform:translate(16px,-16px);}}
+.hcontent{position:relative;z-index:2;max-width:660px;}
+.hbadge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;margin-bottom:24px;background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-radius:100px;font-size:12px;color:var(--accent);}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--accent3);box-shadow:0 0 7px var(--accent3);animation:pd 2s infinite;}
+@keyframes pd{0%,100%{transform:scale(1);}50%{transform:scale(1.5);}}
+.htitle{font-family:var(--font-d);font-size:clamp(44px,6vw,84px);font-weight:800;line-height:.96;letter-spacing:-3px;margin-bottom:24px;}
+.htitle .gr{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 45%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdesc{font-size:15px;color:var(--muted2);line-height:1.8;max-width:480px;margin-bottom:40px;}
+.hcta{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:56px;}
+.hstats{display:flex;gap:44px;flex-wrap:wrap;}
+.hst{border-left:2px solid var(--border2);padding-left:16px;}
+.hsn{font-family:var(--font-d);font-size:34px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--text),var(--muted2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hsl{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* Hero float cards */
+.hcards{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:13px;z-index:2;}
+.hcard{background:rgba(8,12,24,.88);border:1px solid var(--border2);border-radius:var(--r);padding:16px 22px;min-width:220px;backdrop-filter:blur(20px);animation:cfl 5s ease-in-out infinite;}
+body.light .hcard{background:rgba(255,255,255,.92);}
+.hcard:nth-child(2){animation-delay:-1.6s;}
+.hcard:nth-child(3){animation-delay:-3.2s;}
+@keyframes cfl{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-9px) rotate(.5deg);}}
+.hclbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;}
+.hcval{font-family:var(--font-d);font-size:28px;font-weight:800;}
+.hcbar{height:2px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden;}
+.hcfill{height:100%;border-radius:2px;animation:bg 2.5s ease forwards;}
+@keyframes bg{from{width:0%;}to{width:var(--w);}}
+
+/* Stats band */
+.sband{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);}
+.sbi{text-align:center;padding:48px 16px;border-right:1px solid var(--border);}
+.sbi:last-child{border-right:none;}
+.sbn{font-family:var(--font-d);font-size:48px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-2px;line-height:1;}
+.sbl{color:var(--muted);font-size:13px;margin-top:6px;}
+
+/* Features / cats */
+.fsec,.csec{padding:100px 56px;}
+.stag{font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--accent);margin-bottom:16px;}
+.stitle{font-family:var(--font-d);font-size:clamp(28px,4vw,50px);font-weight:800;letter-spacing:-2px;margin-bottom:12px;line-height:1.05;}
+.ssub{color:var(--muted2);font-size:14px;max-width:460px;line-height:1.7;}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:52px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);}
+.fcard{padding:36px;background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);transition:var(--tr);}
+.fcard:hover{background:rgba(79,142,247,.04);}
+.fic{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:18px;}
+.fib{background:rgba(79,142,247,.12);color:var(--accent);}
+.fip{background:rgba(167,139,250,.12);color:var(--accent2);}
+.fig{background:rgba(52,211,153,.12);color:var(--accent3);}
+.fiy{background:rgba(251,191,36,.12);color:var(--accent5);}
+.fik{background:rgba(244,114,182,.12);color:var(--accent4);}
+.ftitle{font-family:var(--font-d);font-weight:700;font-size:17px;margin-bottom:9px;}
+.fdesc{color:var(--muted2);font-size:13px;line-height:1.65;}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:44px;}
+.ccard{padding:26px 22px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);transition:var(--tr);cursor:pointer;position:relative;overflow:hidden;}
+.ccard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cc,#4f8ef7)18,transparent);opacity:0;transition:var(--tr);}
+.ccard:hover::before{opacity:1;}
+.ccard:hover{border-color:var(--cc,#4f8ef7);transform:translateY(-4px);box-shadow:0 16px 44px rgba(0,0,0,.3);}
+.ce{font-size:32px;margin-bottom:12px;display:block;}
+.cn{font-family:var(--font-d);font-weight:700;font-size:14px;margin-bottom:4px;}
+.cct{font-size:12px;color:var(--muted);}
+
+/* CTA / footer */
+.ctasec{text-align:center;padding:120px 56px;position:relative;overflow:hidden;}
+.ctabg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(79,142,247,.06) 0%,transparent 70%);}
+.ctasec h2{font-family:var(--font-d);font-size:clamp(32px,5vw,62px);font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:20px;position:relative;}
+.ctasec p{color:var(--muted2);font-size:15px;margin-bottom:40px;position:relative;}
+footer{padding:36px 56px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+.flogo{font-family:var(--font-d);font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+footer p{color:var(--muted);font-size:12px;}
+
+/* Reveal */
+.rev{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;}
+.rev.visible{opacity:1;transform:translateY(0);}
+.rd1{transition-delay:.1s;}.rd2{transition-delay:.2s;}
+
+/* ── LOGIN ── */
+#login-page{min-height:100vh;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#login-page.active{display:flex !important;}
+.lbg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(79,142,247,.08) 0%,transparent 65%);}
+.lgb{position:absolute;inset:0;background-image:linear-gradient(rgba(79,142,247,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,.04) 1px,transparent 1px);background-size:58px 58px;mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 0%,transparent 75%);}
+.lcon{display:grid;grid-template-columns:1fr 1fr;max-width:880px;width:95%;background:var(--surface);border:1px solid var(--border2);border-radius:20px;overflow:hidden;box-shadow:var(--shx);position:relative;z-index:2;}
+.ll2{padding:44px 40px;background:var(--surface2);border-right:1px solid var(--border);}
+.lbrand{font-size:12px;color:var(--muted);margin-bottom:28px;cursor:pointer;transition:var(--tr);display:flex;align-items:center;gap:6px;}
+.lbrand:hover{color:var(--accent);}
+.ltitle{font-family:var(--font-d);font-size:34px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px;}
+.lsub{color:var(--muted2);font-size:13px;line-height:1.6;margin-bottom:28px;}
+.rchip{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--card);cursor:pointer;transition:var(--tr);margin-bottom:9px;}
+.rchip:hover{border-color:var(--border2);}
+.rchip.active{border-color:var(--accent);background:rgba(79,142,247,.06);}
+.rico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.rname{font-weight:600;font-size:13px;}
+.rdesc{font-size:11px;color:var(--muted);}
+.rchk{width:20px;height:20px;border-radius:50%;background:var(--accent);display:none;align-items:center;justify-content:center;margin-left:auto;font-size:9px;color:#fff;flex-shrink:0;}
+.rchip.active .rchk{display:flex;}
+.lr{padding:44px 40px;}
+.lftitle{font-family:var(--font-d);font-size:20px;font-weight:800;margin-bottom:5px;letter-spacing:-.5px;}
+.lfsub{color:var(--muted2);font-size:12px;margin-bottom:24px;}
+.fg{margin-bottom:16px;}
+.fl{font-size:11px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px;}
+.fi,.fs{width:100%;padding:11px 13px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--font-b);font-size:13px;outline:none;transition:var(--tr);}
+.fi::placeholder{color:var(--muted);}
+.fi:focus,.fs:focus{border-color:var(--accent);background:rgba(79,142,247,.04);}
+.fs{appearance:none;cursor:pointer;}
+.lbtn{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#3a7de8);color:#fff;border:none;border-radius:var(--rs);font-family:var(--font-b);font-size:14px;font-weight:600;cursor:pointer;transition:var(--tr);margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.lbtn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,142,247,.45);}
+.ldemo{margin-top:14px;padding:10px 12px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:var(--rs);font-size:11px;color:var(--accent3);text-align:center;line-height:1.5;}
+.lback{margin-top:14px;text-align:center;font-size:12px;color:var(--muted);cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;gap:5px;}
+.lback:hover{color:var(--accent);}
+
+/* ── APP SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow-y:auto;}
+.slogo{font-family:var(--font-d);font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:20px 18px 16px;display:flex;align-items:center;gap:8px;letter-spacing:-.5px;}
+.ssec{font-size:10px;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);padding:0 16px 6px;margin-top:12px;}
+.sidebar ul{list-style:none;padding:0 7px;}
+.sidebar li a{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:var(--rs);color:var(--muted2);font-size:13px;font-weight:500;cursor:pointer;transition:var(--tr);}
+.sidebar li a:hover{background:rgba(79,142,247,.08);color:var(--text);}
+.sidebar li.active a{background:rgba(79,142,247,.12);color:var(--accent);}
+.sico{width:17px;text-align:center;font-size:12px;flex-shrink:0;}
+.ssp{flex:1;}
+.sfooter{padding:12px 14px;border-top:1px solid var(--border);}
+.upill{display:flex;align-items:center;gap:8px;padding:9px;border-radius:var(--rs);background:var(--card);border:1px solid var(--border);cursor:pointer;transition:var(--tr);}
+.upill:hover{border-color:var(--accent);}
+.uav{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.uname{font-size:12px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.urole{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ── APP TOPBAR ── */
+.mwrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.tbleft{display:flex;align-items:center;gap:10px;}
+.tbback{width:28px;height:28px;border-radius:var(--rx);border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:var(--tr);}
+.tbback:hover{border-color:var(--accent);color:var(--accent);}
+.tbtitle{font-family:var(--font-d);font-size:15px;font-weight:700;}
+.tbbread{font-size:11px;color:var(--muted);}
+.tbright{display:flex;gap:8px;align-items:center;}
+.pscore{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:100px;padding:5px 13px;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px;}
+.ndot{width:6px;height:6px;border-radius:50%;background:var(--accent4);position:absolute;top:5px;right:5px;border:1.5px solid var(--surface);}
+.acont{flex:1;overflow-y:auto;padding:24px 28px;}
+
+/* ── VIEWS ── */
+.view{display:none;}
+.view.active{display:block;}
+.fi2{animation:fdi .4s ease forwards;}
+@keyframes fdi{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:500;}
+.tb{background:rgba(79,142,247,.12);color:var(--accent);}
+.tp{background:rgba(167,139,250,.12);color:var(--accent2);}
+.tg{background:rgba(52,211,153,.12);color:var(--accent3);}
+.tk{background:rgba(244,114,182,.12);color:var(--accent4);}
+.ty{background:rgba(251,191,36,.12);color:var(--accent5);}
+
+/* ── GENERIC CARDS ── */
+.ph{margin-bottom:24px;}
+.ph h1{font-family:var(--font-d);font-size:26px;font-weight:800;letter-spacing:-1px;}
+.ph p{color:var(--muted2);font-size:13px;margin-top:4px;}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;transition:var(--tr);position:relative;overflow:hidden;cursor:default;}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:var(--tr);}
+.kcard:hover::before{transform:scaleX(1);}
+.kcard:hover{border-color:rgba(79,142,247,.3);transform:translateY(-2px);}
+.klb{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.kv{font-family:var(--font-d);font-size:34px;font-weight:800;letter-spacing:-2px;line-height:1;}
+.ks{font-size:11px;color:var(--accent3);margin-top:5px;}
+.crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:18px;}
+.ccard2{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;}
+.ccard2 h3{font-family:var(--font-d);font-weight:700;font-size:14px;margin-bottom:18px;}
+
+/* ── DASHBOARD GRID ── */
+.dgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px;}
+.dkpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:var(--tr);position:relative;overflow:hidden;}
+.dkpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,var(--accent));}
+.dkpi:hover{transform:translateY(-2px);border-color:rgba(79,142,247,.3);}
+.dklb{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.dkv{font-family:var(--font-d);font-size:28px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+.dks{font-size:11px;margin-top:4px;}
+.tu{color:var(--accent3);}
+.td{color:var(--accent4);}
+.dchart{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;min-height:0;}
+.dctitle{font-family:var(--font-d);font-weight:700;font-size:13px;margin-bottom:12px;flex-shrink:0;}
+.dact{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;overflow-y:auto;}
+.dins{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;overflow-y:auto;}
+/* col spans */
+.gc2{grid-column:span 2;}.gc3{grid-column:span 3;}.gc4{grid-column:span 4;}.gc5{grid-column:span 5;}.gc6{grid-column:span 6;}.gc7{grid-column:span 7;}.gc8{grid-column:span 8;}.gc12{grid-column:span 12;}
+
+/* ── ACTIVITY / INSIGHTS ── */
+.ait{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.ait:last-child{border-bottom:none;}
+.aico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.ainf{flex:1;}.atin{font-size:12px;font-weight:500;line-height:1.3;}.atme{font-size:10px;color:var(--muted);margin-top:1px;}
+.atm{font-size:10px;color:var(--muted);flex-shrink:0;}
+.iit{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);}
+.iit:last-child{border-bottom:none;}
+.idot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+.iit p{font-size:12px;color:var(--muted2);line-height:1.55;}
+
+/* ── CLUBS ── */
+.fbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;align-items:center;}
+.swrap{position:relative;flex:1;max-width:280px;}
+.swrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:11px;}
+.si{width:100%;padding:9px 11px 9px 32px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--font-b);font-size:12px;outline:none;transition:var(--tr);}
+.si::placeholder{color:var(--muted);}
+.si:focus{border-color:var(--accent);}
+.fbtn{padding:7px 14px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-family:var(--font-b);font-size:11px;transition:var(--tr);white-space:nowrap;}
+.fbtn:hover,.fbtn.act{background:rgba(79,142,247,.1);border-color:rgba(79,142,247,.4);color:var(--accent);}
+.clubsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px;}
+.clu{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:var(--tr);cursor:pointer;border-top:3px solid var(--cc,#4f8ef7);}
+.clu:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.3);border-color:var(--cc,#4f8ef7);}
+.cnum{font-size:10px;color:var(--muted);margin-bottom:7px;}
+.cnm{font-family:var(--font-d);font-weight:700;font-size:13px;line-height:1.3;margin-bottom:10px;}
+.csch{font-size:10px;color:var(--muted);margin-top:6px;}
+
+/* ── EVENTS ── */
+.etabs{display:flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:3px;width:fit-content;margin-bottom:18px;}
+.et{padding:7px 18px;border-radius:7px;font-size:12px;cursor:pointer;transition:var(--tr);color:var(--muted);}
+.et.act{background:var(--accent);color:#fff;}
+.erow{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 22px;display:flex;align-items:center;gap:18px;transition:var(--tr);cursor:pointer;margin-bottom:9px;}
+.erow:hover{border-color:rgba(79,142,247,.4);transform:translateX(4px);}
+.edb{min-width:48px;height:48px;border-radius:10px;background:rgba(79,142,247,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-d);}
+.edy{font-size:20px;font-weight:800;color:var(--accent);line-height:1;}
+.emn{font-size:9px;color:var(--muted);text-transform:uppercase;}
+.einf{flex:1;}
+.enm{font-family:var(--font-d);font-weight:700;font-size:13px;margin-bottom:2px;}
+.ecl{font-size:11px;color:var(--muted);}
+.estat{text-align:right;min-width:70px;}
+.estat strong{font-family:var(--font-d);font-size:17px;display:block;}
+.estat span{font-size:10px;color:var(--muted);}
+.regbtn{padding:7px 14px;border-radius:var(--rs);font-size:11px;font-weight:600;cursor:pointer;transition:var(--tr);flex-shrink:0;border:none;}
+.regbtn.unreg{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);color:var(--accent);}
+.regbtn.unreg:hover{background:rgba(79,142,247,.2);}
+.regbtn.reged{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:var(--accent3);}
+
+/* ── LEADERBOARD ── */
+.lbt{width:100%;border-collapse:collapse;}
+.lbt thead th{padding:10px 13px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+.lbt tbody tr{border-bottom:1px solid var(--border);transition:var(--tr);}
+.lbt tbody tr:hover{background:rgba(79,142,247,.04);}
+.lbt td{padding:13px;font-size:13px;vertical-align:middle;}
+.rnk{font-family:var(--font-d);font-weight:800;font-size:17px;}
+.rg{color:#fbbf24;}.rs{color:#94a3b8;}.rb{color:#cd7c3d;}
+.sbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;width:110px;}
+.sfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+
+/* ── AWARDS ── */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;margin-top:12px;}
+.awcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;transition:var(--tr);position:relative;overflow:hidden;}
+.awcard:hover{transform:translateY(-3px);}
+.awcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--ac,#4f8ef7)10,transparent);pointer-events:none;}
+.aw-t{font-family:var(--font-d);font-weight:700;font-size:14px;margin-bottom:5px;}
+.aw-c{font-size:11px;color:var(--muted);margin-bottom:8px;}
+
+/* ── SCHOOLS ── */
+.scgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:18px;}
+.sccard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;transition:var(--tr);cursor:pointer;border-left:4px solid var(--sc,#4f8ef7);}
+.sccard:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.3);}
+.scname{font-family:var(--font-d);font-weight:800;font-size:16px;margin-bottom:3px;}
+.scfull{font-size:11px;color:var(--muted);margin-bottom:12px;}
+.scstats{display:flex;gap:16px;}
+.scst{text-align:center;}
+.scsn{font-family:var(--font-d);font-size:20px;font-weight:700;}
+.scsl{font-size:10px;color:var(--muted);}
+.sccl{margin-top:12px;border-top:1px solid var(--border);padding-top:12px;display:none;}
+.sccard.exp .sccl{display:block;}
+.scli{padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.scli:last-child{border-bottom:none;}
+
+/* ── PARTICIPATION ── */
+.ptable{width:100%;border-collapse:collapse;}
+.ptable th{padding:9px 13px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+.ptable td{padding:11px 13px;border-bottom:1px solid var(--border);font-size:12px;}
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;width:120px;}
+.pfill{height:100%;border-radius:3px;transition:width 1.2s ease;}
+
+/* ── MESSAGES ── */
+.mggrid{display:grid;grid-template-columns:255px 1fr;gap:14px;height:calc(100vh - 56px - 72px);min-height:360px;}
+.mglist{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow-y:auto;}
+.mglh{padding:14px 16px;border-bottom:1px solid var(--border);font-family:var(--font-d);font-weight:700;font-size:13px;}
+.mgci{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;transition:var(--tr);border-bottom:1px solid var(--border);}
+.mgci:hover{background:var(--surface2);}
+.mgci.act{background:rgba(79,142,247,.08);border-right:3px solid var(--accent);}
+.mgcav{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.mgcn{font-size:12px;font-weight:600;flex:1;}
+.mgub{background:var(--accent4);color:#fff;font-size:9px;font-weight:700;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mgpanel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;}
+.mgph{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;}
+.mgpti{font-family:var(--font-d);font-weight:700;font-size:14px;}
+.mgpsu{font-size:11px;color:var(--muted);}
+.mgbody{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px;}
+.bubble{max-width:72%;padding:9px 13px;border-radius:13px;font-size:12px;line-height:1.55;}
+.bsent{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.brecv{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:3px;}
+.bmeta{font-size:9px;opacity:.7;margin-top:3px;text-align:right;}
+.mgfooter{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:9px;}
+.mginput{flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--font-b);font-size:12px;outline:none;transition:var(--tr);}
+.mginput:focus{border-color:var(--accent);}
+.mgsbtn{padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:12px;font-weight:600;transition:var(--tr);}
+.mgsbtn:hover{background:#3a7de8;}
+.mgempty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);gap:8px;font-size:13px;}
+.msender{font-size:10px;color:var(--muted);margin-bottom:2px;}
+
+/* ── PROFILE / XP ── */
+.profhero{background:linear-gradient(135deg,rgba(79,142,247,.1),rgba(167,139,250,.07));border:1px solid var(--border2);border-radius:var(--r);padding:24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;}
+.proflg{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;flex-shrink:0;border:3px solid rgba(79,142,247,.3);}
+.profnm{font-family:var(--font-d);font-size:22px;font-weight:800;letter-spacing:-.5px;}
+.profrb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:11px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);color:var(--accent);margin-top:5px;}
+.profstats{display:flex;gap:20px;margin-top:12px;}
+.pst{text-align:center;}
+.pstn{font-family:var(--font-d);font-size:20px;font-weight:800;}
+.pstl{font-size:10px;color:var(--muted);}
+.xpwrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+.xphdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.xplv{font-family:var(--font-d);font-size:12px;font-weight:700;color:var(--accent);}
+.xppt{font-size:11px;color:var(--muted);}
+.xpbar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.xpfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1.5s ease;}
+.badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;}
+.bdg{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid var(--border);background:var(--surface2);transition:var(--tr);cursor:pointer;position:relative;}
+.bdg.on{border-color:var(--accent2);background:rgba(167,139,250,.1);}
+.bdg.off{opacity:.4;filter:grayscale(1);}
+.bdg:hover{transform:scale(1.14);}
+.btt{position:absolute;bottom:calc(100%+5px);left:50%;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--border2);border-radius:5px;padding:4px 9px;font-size:10px;white-space:nowrap;pointer-events:none;opacity:0;transition:var(--tr);z-index:10;}
+.bdg:hover .btt{opacity:1;}
+.strkcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:14px;}
+.strkn{font-family:var(--font-d);font-size:32px;font-weight:800;}
+.strkl{font-size:10px;color:var(--muted);}
+
+/* ── PREDICTIONS ── */
+.pulseband{background:linear-gradient(135deg,rgba(79,142,247,.07),rgba(167,139,250,.05));border:1px solid rgba(79,142,247,.15);border-radius:var(--r);padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:18px;}
+.pbscore{font-family:var(--font-d);font-size:48px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-3px;line-height:1;flex-shrink:0;}
+.pblbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px;}
+.pbdesc{font-size:13px;color:var(--text2);}
+.predcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;}
+.predcard::before{content:'🔮';position:absolute;right:14px;top:10px;font-size:24px;opacity:.12;}
+.predtitle{font-family:var(--font-d);font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.preditem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.preditem:last-child{border-bottom:none;}
+.prdrk{font-family:var(--font-d);font-size:17px;font-weight:800;color:var(--accent5);width:22px;}
+.prdi{flex:1;}.prdc{font-size:12px;font-weight:600;}.prdr{font-size:10px;color:var(--muted);}
+.prdp{font-size:11px;color:var(--accent3);font-weight:600;flex-shrink:0;}
+
+/* ── INSIGHTS CARD ── */
+.inccard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-top:18px;}
+.inccard h3{font-family:var(--font-d);font-size:16px;font-weight:700;margin-bottom:16px;}
+
+/* ── GAME ── */
+#gview{max-width:660px;margin:0 auto;}
+.gcon{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:40px;text-align:center;position:relative;overflow:hidden;}
+.gcon::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(167,139,250,.08),transparent);pointer-events:none;}
+.gpbar{height:2px;background:var(--border);border-radius:2px;margin-bottom:28px;overflow:hidden;}
+.gpfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .5s ease;}
+.gsbadge{position:absolute;top:16px;right:16px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);border-radius:100px;padding:4px 13px;font-size:12px;font-weight:600;color:var(--accent);}
+.gemoji{font-size:54px;margin-bottom:16px;display:block;animation:gepop .7s ease;}
+@keyframes gepop{from{transform:scale(.5) rotate(-10deg);}to{transform:scale(1);}}
+.gq{font-family:var(--font-d);font-size:19px;font-weight:700;margin-bottom:8px;line-height:1.3;}
+.ghint{font-size:12px;color:var(--muted);margin-bottom:24px;padding:9px;background:var(--surface2);border-radius:var(--rs);}
+.gopt{display:flex;align-items:center;gap:11px;padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--rs);cursor:pointer;transition:var(--tr);font-size:13px;margin-bottom:8px;text-align:left;}
+.gopt:hover{border-color:var(--accent);background:rgba(79,142,247,.06);}
+.gopt.cor{border-color:var(--accent3);background:rgba(52,211,153,.08);color:var(--accent3);}
+.gopt.wrn{border-color:var(--accent4);background:rgba(244,114,182,.08);color:var(--accent4);}
+.gnxt{margin-top:18px;padding:11px 26px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;transition:var(--tr);}
+.gnxt:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(79,142,247,.4);}
+.grscore{font-family:var(--font-d);font-size:58px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-3px;}
+
+/* ── AI ASSISTANT ── */
+.aipanel{position:fixed;right:0;top:0;bottom:0;width:340px;background:var(--surface);border-left:1px solid var(--border);z-index:500;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);}
+.aipanel.open{transform:translateX(0);}
+.aihdr{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.aiav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.aititle{font-family:var(--font-d);font-size:14px;font-weight:700;flex:1;}
+.aicls{width:26px;height:26px;border-radius:50%;border:none;background:var(--card2);color:var(--muted);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:var(--tr);}
+.aicls:hover{background:var(--surface3);color:var(--text);}
+.aimsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;}
+.aimsg{padding:9px 12px;border-radius:11px;font-size:12px;line-height:1.55;max-width:88%;}
+.aimsg.bot{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:2px;}
+.aimsg.usr{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:2px;}
+.aiqk{padding:10px 12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:5px;}
+.aiqb{padding:4px 11px;border:1px solid var(--border2);border-radius:100px;font-size:10px;color:var(--muted2);cursor:pointer;transition:var(--tr);background:transparent;}
+.aiqb:hover{border-color:var(--accent2);color:var(--accent2);}
+.airow{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:7px;flex-shrink:0;}
+.aiinput{flex:1;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--font-b);font-size:12px;outline:none;transition:var(--tr);}
+.aiinput:focus{border-color:var(--accent2);}
+.aisend{padding:9px 13px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:11px;transition:var(--tr);}
+.aifab{position:fixed;bottom:24px;right:24px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 22px rgba(79,142,247,.5);transition:var(--tr);z-index:400;}
+.aifab:hover{transform:translateY(-3px) scale(1.07);}
+.aifab.hid{display:none;}
+.tdots{display:flex;gap:3px;align-items:center;}
+.tdots span{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:tbounce 1.4s infinite;}
+.tdots span:nth-child(2){animation-delay:.2s;}
+.tdots span:nth-child(3){animation-delay:.4s;}
+@keyframes tbounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-7px);}}
+
+/* ── MODAL ── */
+.movl{position:fixed;inset:0;background:rgba(3,5,13,.87);z-index:9000;display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;pointer-events:none;transition:opacity .28s;}
+.movl.open{opacity:1;pointer-events:auto;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:580px;max-height:82vh;overflow-y:auto;transform:scale(.95);transition:transform .28s;position:relative;}
+.movl.open .modal{transform:scale(1);}
+.mhdr{padding:26px 28px 0;display:flex;align-items:flex-start;gap:14px;}
+.mcls{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:var(--tr);}
+.mcls:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.mbody{padding:18px 28px 28px;}
+.mclico{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.mcln{font-family:var(--font-d);font-size:20px;font-weight:800;margin-bottom:3px;}
+.mclsc{font-size:12px;color:var(--muted);}
+.mstrow{display:flex;gap:14px;margin:16px 0;}
+.mst{text-align:center;flex:1;padding:12px;background:var(--surface2);border-radius:var(--rs);}
+.mstn{font-family:var(--font-d);font-size:22px;font-weight:800;}
+.mstl{font-size:10px;color:var(--muted);margin-top:2px;}
+.dnatags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;}
+.dnatag{padding:4px 11px;border-radius:100px;font-size:11px;border:1px solid var(--border2);color:var(--muted2);}
+.ctcbtn{width:100%;padding:11px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);border-radius:var(--rs);color:var(--accent);font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;}
+.ctcbtn:hover{background:rgba(79,142,247,.18);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(18px);background:var(--surface3);border:1px solid var(--border2);border-radius:100px;padding:10px 20px;font-size:13px;z-index:99999;opacity:0;transition:all .38s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:9px;box-shadow:var(--sh);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── KONAMI ── */
+#konami{position:fixed;inset:0;z-index:99999;pointer-events:none;display:none;background:rgba(3,5,13,.85);}
+#konami.show{display:flex;align-items:center;justify-content:center;pointer-events:auto;}
+.kmsg{background:var(--surface);border:2px solid var(--accent2);border-radius:18px;padding:44px;text-align:center;font-family:var(--font-d);font-size:26px;font-weight:800;animation:kpop .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes kpop{from{transform:scale(0) rotate(-20deg);}to{transform:scale(1);}}
+
+/* ── DEAN SPECIFIC ── */
+.deantable{width:100%;border-collapse:collapse;}
+.deantable th{padding:9px 13px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+.deantable td{padding:11px 13px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+.deantable tr:hover td{background:rgba(79,142,247,.03);}
+
+/* ── HOD SCHOOL BANNER ── */
+.scbanner{background:linear-gradient(135deg,var(--accent)18,var(--accent2)10);border:1px solid var(--border2);border-radius:var(--r);padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;gap:16px;}
+.scbname{font-family:var(--font-d);font-size:20px;font-weight:800;}
+.scbsub{font-size:12px;color:var(--muted2);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.hcards{display:none;}.fgrid{grid-template-columns:repeat(2,1fr);}.gc7{grid-column:span 12;}.gc5{grid-column:span 12;}.gc4{grid-column:span 6;}.gc3{grid-column:span 6;}.gc2{grid-column:span 4;}}
+@media(max-width:780px){.lnav{padding:14px 20px;}.nlinks{display:none;}.hero{padding:100px 20px 56px;}.fsec,.csec,.ctasec{padding:72px 20px;}.sband{grid-template-columns:repeat(2,1fr);}.lcon{grid-template-columns:1fr;}.ll2{display:none;}.sidebar{display:none;}.acont{padding:16px;}.dgrid{grid-template-columns:1fr 1fr;}.gc2,.gc3,.gc4,.gc5,.gc6,.gc7,.gc8,.gc12{grid-column:span 2;}.mggrid{grid-template-columns:1fr;}.aipanel{width:100%;}}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="gl">
+  <div class="ll">⚡ CampusPulse</div>
+  <div class="lb"><div class="lf" style="width:0%"></div></div>
+  <div class="ls">VIT Chennai · Initializing</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="ti">✅</span><span id="tt">Done</span></div>
+
+<!-- KONAMI EGG -->
+<div id="konami">
+  <div class="kmsg">
+    <div style="font-size:60px;margin-bottom:14px">🎮</div>
+    <div>Easter Egg Unlocked!</div>
+    <div style="font-size:15px;color:var(--muted2);font-family:var(--font-b);margin-top:7px;font-weight:400">↑↑↓↓←→←→BA — You're a legend 🚀</div>
+    <button onclick="document.getElementById('konami').classList.remove('show')" style="margin-top:18px;padding:9px 22px;background:var(--accent2);color:#fff;border:none;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;">Awesome!</button>
+  </div>
+</div>
+
+<!-- AI FAB (only in app) -->
+<button class="aifab hid" id="aifab" onclick="toggleAI()">✨</button>
+
+<!-- AI PANEL -->
+<div class="aipanel" id="aipanel">
+  <div class="aihdr">
+    <div class="aiav">✨</div>
+    <div class="aititle">Pulse AI</div>
+    <div style="font-size:10px;color:var(--accent3);margin-right:auto">● Online</div>
+    <button class="aicls" onclick="toggleAI()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="aimsgs" id="aimsgs">
+    <div class="aimsg bot">Hey! I'm Pulse AI 👋 Ask me anything about VIT Chennai clubs, events, rankings, or trends.</div>
+  </div>
+  <div class="aiqk">
+    <button class="aiqb" onclick="aiQ('Which club is ranked #1?')">Top club?</button>
+    <button class="aiqb" onclick="aiQ('How many technical clubs?')">Tech count</button>
+    <button class="aiqb" onclick="aiQ('Upcoming events?')">Events</button>
+    <button class="aiqb" onclick="aiQ('Give me growth insights')">Insights</button>
+  </div>
+  <div class="airow">
+    <input class="aiinput" id="aiinput" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="aisend" onclick="sendAI()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- CLUB MODAL -->
+<div class="movl" id="cmodal" onclick="if(event.target===this)closeMod()">
+  <div class="modal">
+    <button class="mcls" onclick="closeMod()"><i class="fas fa-times"></i></button>
+    <div class="mhdr" id="mhdr"></div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ LANDING ═══════════════════════════ -->
+<div class="page active" id="landing">
+  <nav class="lnav">
+    <div class="nlogo">⚡ CampusPulse</div>
+    <ul class="nlinks">
+      <li><a onclick="scrollTo2('fa')">Features</a></li>
+      <li><a onclick="scrollTo2('ca')">Clubs</a></li>
+    </ul>
+    <div class="nright">
+      <button class="bico" onclick="toggleDark()" id="ldark"><i class="fas fa-moon"></i></button>
+      <button class="btn btn-g" onclick="gotoLogin()">Sign In</button>
+      <button class="btn btn-p" onclick="gotoLogin()"><i class="fas fa-rocket"></i> Get Started</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hbg"></div><div class="hgrid"></div>
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="hcontent">
+      <div class="hbadge"><div class="bdot"></div>VIT Chennai · 2026</div>
+      <h1 class="htitle">The Campus<br><span class="gr">Intelligence</span><br>Platform</h1>
+      <p class="hdesc">Real-time analytics, AI insights, and gamified discovery for VIT Chennai's 131 clubs and 5,000+ students.</p>
+      <div class="hcta">
+        <button class="btn btn-p btn-lg" onclick="gotoLogin()"><i class="fas fa-chart-line"></i> Enter Dashboard</button>
+        <button class="btn btn-g btn-lg" onclick="scrollTo2('fa')">Learn More <i class="fas fa-arrow-down"></i></button>
+      </div>
+      <div class="hstats">
+        <div class="hst"><div class="hsn">131</div><div class="hsl">Active Clubs</div></div>
+        <div class="hst"><div class="hsn">5K+</div><div class="hsl">Participants</div></div>
+        <div class="hst"><div class="hsn">247</div><div class="hsl">Events</div></div>
+        <div class="hst"><div class="hsn">89</div><div class="hsl">Awards</div></div>
+      </div>
+    </div>
+    <div class="hcards">
+      <div class="hcard"><div class="hclbl">Campus Pulse Score</div><div class="hcval" style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">9,240</div><div class="hcbar"><div class="hcfill" style="--w:87%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div></div>
+      <div class="hcard"><div class="hclbl">This Week's Events</div><div class="hcval">14</div><div class="hcbar"><div class="hcfill" style="--w:70%;background:linear-gradient(90deg,var(--accent3),#22d3ee)"></div></div></div>
+      <div class="hcard"><div class="hclbl">Active Members</div><div class="hcval" style="color:var(--accent4)">5,214</div><div class="hcbar"><div class="hcfill" style="--w:92%;background:linear-gradient(90deg,var(--accent4),var(--accent5))"></div></div></div>
+    </div>
+  </section>
+
+  <div class="sband">
+    <div class="sbi"><div class="sbn">131</div><div class="sbl">Clubs & Chapters</div></div>
+    <div class="sbi"><div class="sbn">247</div><div class="sbl">Events This Year</div></div>
+    <div class="sbi"><div class="sbn">12</div><div class="sbl">Schools</div></div>
+    <div class="sbi"><div class="sbn">89</div><div class="sbl">Awards Won</div></div>
+  </div>
+
+  <section class="fsec" id="fa">
+    <div class="stag rev">Platform Features</div>
+    <h2 class="stitle rev">Everything you need to<br>master campus life</h2>
+    <p class="ssub rev rd1">Powerful analytics, AI insights, and gamified exploration for VIT Chennai.</p>
+    <div class="fgrid">
+      <div class="fcard rev"><div class="fic fib"><i class="fas fa-brain"></i></div><div class="ftitle">AI Insights</div><div class="fdesc">Pulse AI answers questions, surfaces trends, and predicts top clubs.</div></div>
+      <div class="fcard rev rd1"><div class="fic fip"><i class="fas fa-users"></i></div><div class="ftitle">Club Directory</div><div class="fdesc">131 clubs with DNA profiles, engagement scores, and messaging.</div></div>
+      <div class="fcard rev rd2"><div class="fic fig"><i class="fas fa-chart-bar"></i></div><div class="ftitle">Live Analytics</div><div class="fdesc">Real-time dashboards for events, participation, and performance.</div></div>
+      <div class="fcard rev"><div class="fic fiy"><i class="fas fa-star"></i></div><div class="ftitle">XP & Gamification</div><div class="fdesc">Earn XP, unlock badges, build streaks, compete on leaderboards.</div></div>
+      <div class="fcard rev rd1"><div class="fic fik"><i class="fas fa-crown"></i></div><div class="ftitle">Role Dashboards</div><div class="fdesc">Student, Club Head, HoD, and Dean views with unique workflows.</div></div>
+      <div class="fcard rev rd2"><div class="fic fib"><i class="fas fa-gamepad"></i></div><div class="ftitle">Campus Quiz</div><div class="fdesc">Interactive quiz to discover clubs while competing for the top.</div></div>
+    </div>
+  </section>
+
+  <section class="csec" id="ca">
+    <div class="stag rev">Explore by Category</div>
+    <h2 class="stitle rev">131 Clubs · 7 Categories</h2>
+    <div class="cgrid">
+      <div class="ccard rev" style="--cc:#f472b6" onclick="gotoLogin()"><span class="ce">🎭</span><div class="cn">Cultural & Arts</div><div class="cct">22 Clubs</div></div>
+      <div class="ccard rev rd1" style="--cc:#4f8ef7" onclick="gotoLogin()"><span class="ce">💻</span><div class="cn">Technical</div><div class="cct">35 Clubs</div></div>
+      <div class="ccard rev rd2" style="--cc:#34d399" onclick="gotoLogin()"><span class="ce">📚</span><div class="cn">Literary</div><div class="cct">12 Clubs</div></div>
+      <div class="ccard rev" style="--cc:#fb923c" onclick="gotoLogin()"><span class="ce">🧘</span><div class="cn">Wellness</div><div class="cct">7 Clubs</div></div>
+      <div class="ccard rev rd1" style="--cc:#facc15" onclick="gotoLogin()"><span class="ce">🌍</span><div class="cn">Social</div><div class="cct">12 Clubs</div></div>
+      <div class="ccard rev rd2" style="--cc:#a78bfa" onclick="gotoLogin()"><span class="ce">🏛️</span><div class="cn">Chapters</div><div class="cct">24 Chapters</div></div>
+      <div class="ccard rev" style="--cc:#60a5fa" onclick="gotoLogin()"><span class="ce">🚀</span><div class="cn">All Clubs</div><div class="cct">131 Total</div></div>
+    </div>
+  </section>
+
+  <div class="ctasec">
+    <div class="ctabg"></div>
+    <h2 class="rev">Ready to discover<br><span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">campus life?</span></h2>
+    <p class="rev rd1">Join students, faculty, and leadership on CampusPulse.</p>
+    <button class="btn btn-p btn-lg rev rd2" onclick="gotoLogin()" style="margin:0 auto;display:inline-flex;position:relative"><i class="fas fa-door-open"></i> Sign In Now</button>
+  </div>
+  <footer><div class="flogo">⚡ CampusPulse</div><p>VIT Chennai · 2026 · Built with ♥</p></footer>
+</div>
+
+<!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+<div class="page" id="login-page">
+  <div class="lbg"></div><div class="lgb"></div>
+  <div class="lcon">
+    <div class="ll2">
+      <div class="lbrand" onclick="navBack()"><i class="fas fa-arrow-left"></i> CampusPulse</div>
+      <h1 class="ltitle">Welcome<br>Back 👋</h1>
+      <p class="lsub">Access your personalized dashboard. Pick your role to unlock the right experience.</p>
+      <div id="rolesel">
+        <div class="rchip active" onclick="selRole(this,'student')">
+          <div class="rico" style="background:rgba(79,142,247,.12);color:#4f8ef7">🎓</div>
+          <div><div class="rname">Student</div><div class="rdesc">Browse clubs, events & stats</div></div>
+          <div class="rchk"><i class="fas fa-check" style="font-size:8px;color:#fff"></i></div>
+        </div>
+        <div class="rchip" onclick="selRole(this,'club_head')">
+          <div class="rico" style="background:rgba(167,139,250,.12);color:#a78bfa">👑</div>
+          <div><div class="rname">Club Head</div><div class="rdesc">Manage your club & inbox</div></div>
+          <div class="rchk"></div>
+        </div>
+        <div class="rchip" onclick="selRole(this,'hod')">
+          <div class="rico" style="background:rgba(52,211,153,.12);color:#34d399">🏫</div>
+          <div><div class="rname">HoD / School</div><div class="rdesc">School analytics & oversight</div></div>
+          <div class="rchk"></div>
+        </div>
+        <div class="rchip" onclick="selRole(this,'dean')">
+          <div class="rico" style="background:rgba(251,191,36,.12);color:#fbbf24">⭐</div>
+          <div><div class="rname">Dean / Admin</div><div class="rdesc">Full campus-wide control</div></div>
+          <div class="rchk"></div>
+        </div>
+      </div>
+    </div>
+    <div class="lr">
+      <div class="lftitle" id="lftitle">Student Sign In</div>
+      <div class="lfsub" id="lfsub">Access the analytics dashboard</div>
+      <div class="fg"><label class="fl">VIT Email</label><input type="email" class="fi" placeholder="name@vit.ac.in" id="lemail"></div>
+      <div class="fg" id="scgrp" style="display:none">
+        <label class="fl">School</label>
+        <select class="fs" id="lschool">
+          <option value="">Select School…</option>
+          <option value="scope">SCOPE — Computer Science & Engineering</option>
+          <option value="select">SELECT — Electrical Engineering</option>
+          <option value="sense">SENSE — Electronics Engineering</option>
+          <option value="smec">SMEC — Mechanical Engineering</option>
+          <option value="sce">SCE — Civil Engineering</option>
+          <option value="sas">SAS — Advanced Sciences</option>
+          <option value="ssl">SSL — Social Sciences & Languages</option>
+          <option value="vitbs">VITBS — Business School</option>
+          <option value="vitsol">VITSOL — School of Law</option>
+          <option value="vfit">VFIT — Fashion Institute</option>
+          <option value="sbst">SBST — Bio Sciences & Technology</option>
+          <option value="vsmart">V-SMART — Media Arts & Technology</option>
+        </select>
+      </div>
+      <div class="fg" id="clgrp" style="display:none">
+        <label class="fl">Your Club</label>
+        <select class="fs" id="lclub">
+          <option value="">Select Club…</option>
+          <option>Robotics Club</option><option>Artificial Intelligence Club</option>
+          <option>Culture IT</option><option>TEDxVIT</option><option>The Hack Club</option>
+          <option>E-Cell</option><option>Data Science Club</option><option>NSS</option>
+          <option>IEEE Computer Society</option><option>Dance Club</option>
+          <option>English Literary Association</option><option>Google Developer Groups on Campus</option>
+          <option>ACM Student Chapter</option><option>Robotics Club</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Password</label><input type="password" class="fi" placeholder="Any password (demo mode)" id="lpw"></div>
+      <button class="lbtn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Sign In to CampusPulse</button>
+      <div class="ldemo">💡 Demo mode — any email + password works. Try different roles!</div>
+      <div class="lback" onclick="navBack()"><i class="fas fa-arrow-left"></i> Back to Home</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ APP ═══════════════════════════ -->
+<div class="page" id="app-shell">
+  <div class="sidebar" id="sidebar">
+    <div class="slogo">⚡ CampusPulse</div>
+    <div class="ssec">Overview</div>
+    <ul>
+      <li class="active" id="snav-dashboard"><a onclick="showView('dashboard')"><span class="sico"><i class="fas fa-chart-pie"></i></span>Dashboard</a></li>
+      <li id="snav-profile"><a onclick="showView('profile')"><span class="sico"><i class="fas fa-user-circle"></i></span>My Profile</a></li>
+    </ul>
+    <div class="ssec" id="snav-sec-explore">Explore</div>
+    <ul id="snav-explore-ul">
+      <li id="snav-clubs"><a onclick="showView('clubs')"><span class="sico"><i class="fas fa-th-large"></i></span>Clubs Directory</a></li>
+      <li id="snav-events"><a onclick="showView('events')"><span class="sico"><i class="fas fa-calendar-alt"></i></span>Events</a></li>
+    </ul>
+    <div class="ssec">Analytics</div>
+    <ul>
+      <li id="snav-leaderboard"><a onclick="showView('leaderboard')"><span class="sico"><i class="fas fa-medal"></i></span>Leaderboard</a></li>
+      <li id="snav-awards"><a onclick="showView('awards')"><span class="sico"><i class="fas fa-trophy"></i></span>Awards</a></li>
+      <li id="snav-growth"><a onclick="showView('growth')"><span class="sico"><i class="fas fa-chart-line"></i></span>Growth Trends</a></li>
+      <li id="snav-predictions"><a onclick="showView('predictions')"><span class="sico"><i class="fas fa-magic"></i></span>Predictions</a></li>
+      <li id="snav-departments"><a onclick="showView('departments')"><span class="sico"><i class="fas fa-building"></i></span>Schools</a></li>
+      <li id="snav-participation"><a onclick="showView('participation')"><span class="sico"><i class="fas fa-users"></i></span>Participation</a></li>
+    </ul>
+    <div class="ssec">Community</div>
+    <ul>
+      <li id="snav-messages"><a onclick="showView('messages')"><span class="sico"><i class="fas fa-envelope"></i></span>Messages<span id="msgbadge" style="background:var(--accent4);color:#fff;font-size:9px;padding:1px 6px;border-radius:10px;margin-left:auto"></span></a></li>
+      <li id="snav-game"><a onclick="showView('game')"><span class="sico"><i class="fas fa-gamepad"></i></span>Club Quiz</a></li>
+    </ul>
+    <div class="ssp"></div>
+    <div class="sfooter">
+      <div class="upill" onclick="doLogout()">
+        <div class="uav" id="uav">S</div>
+        <div style="flex:1;min-width:0"><div class="uname" id="uname">Student</div><div class="urole" id="urole">VIT Chennai</div></div>
+        <i class="fas fa-sign-out-alt" style="color:var(--muted);font-size:11px;flex-shrink:0"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="mwrap">
+    <div class="topbar">
+      <div class="tbleft">
+        <button class="tbback" onclick="goBack()"><i class="fas fa-chevron-left"></i></button>
+        <div><div class="tbtitle" id="vtitle">Dashboard</div><div class="tbbread" id="vbread">CampusPulse</div></div>
+      </div>
+      <div class="tbright">
+        <div class="pscore">⚡ <span id="psval">9,240</span></div>
+        <button class="bico" onclick="toggleDark()" id="adark"><i class="fas fa-moon"></i></button>
+        <button class="bico" style="position:relative" onclick="showToast('🔔','3 new notifications')"><i class="fas fa-bell"></i><div class="ndot"></div></button>
+        <button class="bico" onclick="toggleAI()">✨</button>
+      </div>
+    </div>
+
+    <div class="acont" id="acont">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="view active" id="view-dashboard">
+        <div id="dash-inner"></div>
+      </div>
+
+      <!-- ══ PROFILE ══ -->
+      <div class="view" id="view-profile">
+        <div class="ph fi2"><h1>My Profile</h1><p>Your journey, XP, badges, and personalized activity.</p></div>
+        <div class="profhero fi2" id="profhero">
+          <div class="proflg" id="profav">S</div>
+          <div>
+            <div class="profnm" id="profnm">Student</div>
+            <div class="profrb" id="profrb"><i class="fas fa-star"></i> Student</div>
+            <div class="profstats" id="profstats">
+              <div class="pst"><div class="pstn" style="color:var(--accent)" id="pst-events">0</div><div class="pstl">Events Joined</div></div>
+              <div class="pst"><div class="pstn" style="color:var(--accent2)">8</div><div class="pstl">Badges Earned</div></div>
+              <div class="pst"><div class="pstn" style="color:var(--accent5)">7</div><div class="pstl">Day Streak</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="xpwrap fi2">
+          <div class="xphdr"><div class="xplv" id="xplv">🏆 Level 12 — Campus Explorer</div><div class="xppt">2,840 / 3,500 XP</div></div>
+          <div class="xpbar"><div class="xpfill" style="width:81%"></div></div>
+          <div style="font-size:10px;color:var(--muted);margin-top:7px">660 XP to Level 13 — Campus Champion</div>
+          <div class="badges">
+            <div class="bdg on"><span>🎯</span><div class="btt">First Event</div></div>
+            <div class="bdg on"><span>🔥</span><div class="btt">5-Day Streak</div></div>
+            <div class="bdg on"><span>🔭</span><div class="btt">Explored 10+ Clubs</div></div>
+            <div class="bdg on"><span>🧠</span><div class="btt">Quiz 8/10</div></div>
+            <div class="bdg on"><span>🦉</span><div class="btt">Night Owl</div></div>
+            <div class="bdg on"><span>🦋</span><div class="btt">Messaged 3 clubs</div></div>
+            <div class="bdg on"><span>🌅</span><div class="btt">Early Bird</div></div>
+            <div class="bdg on"><span>⭐</span><div class="btt">Top Voter</div></div>
+            <div class="bdg off"><span>🏆</span><div class="btt">Attend 50+ events</div></div>
+            <div class="bdg off"><span>🌟</span><div class="btt">Reach Level 20</div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:4px">
+          <div class="strkcard fi2"><div style="font-size:32px">🔥</div><div><div class="strkn">7</div><div class="strkl">Day Login Streak</div></div></div>
+          <div class="strkcard fi2"><div style="font-size:32px">🎖️</div><div><div class="strkn" style="color:var(--accent2)">Top 5%</div><div class="strkl">Campus Ranking</div></div></div>
+        </div>
+        <div id="profroleextra" style="margin-top:14px"></div>
+      </div>
+
+      <!-- ══ CLUBS ══ -->
+      <div class="view" id="view-clubs">
+        <div class="ph fi2"><h1>🏛️ Clubs & Chapters</h1><p>All 131 clubs at VIT Chennai. Click any to see its full profile.</p></div>
+        <div class="fbar fi2">
+          <div class="swrap"><i class="fas fa-search"></i><input type="text" class="si" id="csearch" placeholder="Search clubs…" oninput="filterClubs()"></div>
+          <button class="fbtn act" onclick="setFilter(this,'all')">All</button>
+          <button class="fbtn" onclick="setFilter(this,'cultural')">🎭 Cultural</button>
+          <button class="fbtn" onclick="setFilter(this,'technical')">💻 Technical</button>
+          <button class="fbtn" onclick="setFilter(this,'literary')">📚 Literary</button>
+          <button class="fbtn" onclick="setFilter(this,'wellness')">🧘 Wellness</button>
+          <button class="fbtn" onclick="setFilter(this,'social')">🌍 Social</button>
+          <button class="fbtn" onclick="setFilter(this,'chapter')">🏛️ Chapters</button>
+          <span style="color:var(--muted);font-size:11px;margin-left:auto" id="clbl">131 clubs</span>
+        </div>
+        <div class="clubsgrid" id="clubsgrid"></div>
+      </div>
+
+      <!-- ══ EVENTS ══ -->
+      <div class="view" id="view-events">
+        <div class="ph fi2"><h1>📅 Events</h1><p id="evdesc">Past events and upcoming events to register for.</p></div>
+        <div class="etabs fi2">
+          <div class="et act" onclick="switchEtab(this,'past')">Past Events</div>
+          <div class="et" onclick="switchEtab(this,'upcoming')">Upcoming</div>
+          <div class="et" onclick="switchEtab(this,'gallery')">Gallery</div>
+        </div>
+        <div id="evcontent"></div>
+      </div>
+
+      <!-- ══ PARTICIPATION ══ -->
+      <div class="view" id="view-participation">
+        <div class="ph fi2"><h1>📊 Participation Analytics</h1><p>Breakdown of participation across all categories and events.</p></div>
+        <div class="kgrid fi2">
+          <div class="kcard"><div class="klb">Total Registrations</div><div class="kv">5,214</div><div class="ks">↑ 34% growth</div></div>
+          <div class="kcard"><div class="klb">Avg per Event</div><div class="kv">211</div><div class="ks">↑ 12% vs last sem</div></div>
+          <div class="kcard"><div class="klb">Top Category</div><div class="kv">Tech</div><div class="ks">72 events hosted</div></div>
+          <div class="kcard"><div class="klb">Peak Month</div><div class="kv">Oct</div><div class="ks">42 events</div></div>
+        </div>
+        <div class="crow fi2">
+          <div class="ccard2"><h3>Participation Trend</h3><canvas id="partTrend" height="180"></canvas></div>
+          <div class="ccard2"><h3>Monthly Activity 2026</h3><canvas id="partMonth" height="180"></canvas></div>
+        </div>
+        <div class="ccard2 fi2" style="margin-bottom:18px">
+          <h3>Category Breakdown</h3>
+          <table class="ptable" style="margin-top:7px">
+            <thead><tr><th>Category</th><th>Events</th><th>Participants</th><th>Rate</th><th>Progress</th></tr></thead>
+            <tbody id="parttb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ AWARDS ══ -->
+      <div class="view" id="view-awards">
+        <div class="ph fi2"><h1>🏆 Awards & Recognition</h1><p>Achievements across national and international competitions.</p></div>
+        <div class="kgrid fi2">
+          <div class="kcard"><div class="klb">Total Awards</div><div class="kv">89</div><div class="ks">This academic year</div></div>
+          <div class="kcard"><div class="klb">International</div><div class="kv">12</div><div class="ks">4 countries</div></div>
+          <div class="kcard"><div class="klb">National</div><div class="kv">31</div><div class="ks">Top 3 finishes</div></div>
+          <div class="kcard"><div class="klb">Intra-VIT</div><div class="kv">46</div><div class="ks">Internal excellence</div></div>
+        </div>
+        <div class="agrid" id="awgrid"></div>
+      </div>
+
+      <!-- ══ GROWTH ══ -->
+      <div class="view" id="view-growth">
+        <div class="ph fi2"><h1>📈 Growth Trends</h1><p>Long-term analysis of the club ecosystem.</p></div>
+        <div class="crow fi2"><div class="ccard2"><h3>Clubs Over Time</h3><canvas id="gClubs" height="200"></canvas></div><div class="ccard2"><h3>Year-on-Year Participation</h3><canvas id="gPart" height="200"></canvas></div></div>
+        <div class="crow fi2"><div class="ccard2"><h3>Awards by Year</h3><canvas id="gAwards" height="200"></canvas></div><div class="ccard2"><h3>School Performance Radar</h3><canvas id="gRadar" height="200"></canvas></div></div>
+        <div class="inccard fi2"><h3><i class="fas fa-lightbulb" style="color:var(--accent5);margin-right:9px"></i>Growth Analysis</h3>
+          <div class="iit"><div class="idot"></div><p><strong>Club count grew 34%</strong> in 3 years — 98 in 2023 to 131 in 2026. SCOPE leads new formations.</p></div>
+          <div class="iit"><div class="idot" style="background:var(--accent2)"></div><p><strong>Event frequency doubled</strong> from 2024 to 2026. Cultural clubs run 3× more events than in 2022.</p></div>
+          <div class="iit"><div class="idot" style="background:var(--accent3)"></div><p><strong>International recognition</strong> up 5× — IEEE CS, SAE, ACM leading global visibility.</p></div>
+        </div>
+      </div>
+
+      <!-- ══ LEADERBOARD ══ -->
+      <div class="view" id="view-leaderboard">
+        <div class="ph fi2"><h1>🥇 Club Leaderboard</h1><p>Ranked by Campus Pulse Score — events × participation × awards × growth.</p></div>
+        <div class="ccard2 fi2" style="overflow-x:auto"><table class="lbt" id="lbtable"></table></div>
+      </div>
+
+      <!-- ══ DEPARTMENTS ══ -->
+      <div class="view" id="view-departments">
+        <div class="ph fi2"><h1>🏫 Schools & Departments</h1><p>All 12 schools with club performance metrics.</p></div>
+        <div class="crow fi2"><div class="ccard2"><h3>Clubs per School</h3><canvas id="dClubs" height="200"></canvas></div><div class="ccard2"><h3>School Radar</h3><canvas id="dRadar" height="200"></canvas></div></div>
+        <div class="scgrid" id="scgrid"></div>
+      </div>
+
+      <!-- ══ PREDICTIONS ══ -->
+      <div class="view" id="view-predictions">
+        <div class="ph fi2"><h1>🔮 Predictive Analytics</h1><p>AI-powered forecasts for top clubs and events next semester.</p></div>
+        <div class="pulseband fi2"><div class="pbscore">9,240</div><div><div class="pblbl">Campus Pulse Score</div><div class="pbdesc">VIT Chennai ecosystem thriving — up 18% this semester. Technical clubs breaking records.</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+          <div class="predcard fi2"><div class="predtitle"><span>🏆</span> Predicted Top Clubs Next Sem</div><div id="predclubs"></div></div>
+          <div class="predcard fi2"><div class="predtitle"><span>🎪</span> Predicted Top Events</div><div id="predevents"></div></div>
+        </div>
+        <div class="ccard2 fi2"><h3>Pulse Score Trajectory (Forecast)</h3><canvas id="predChart" height="160"></canvas></div>
+      </div>
+
+      <!-- ══ MESSAGES ══ -->
+      <div class="view" id="view-messages">
+        <div class="ph fi2"><h1>💬 Messages</h1><p id="msgdesc">Contact clubs and chat with club heads directly.</p></div>
+        <div class="mggrid fi2">
+          <div class="mglist">
+            <div class="mglh">Conversations</div>
+            <div id="mgclist"></div>
+          </div>
+          <div class="mgpanel">
+            <div class="mgempty" id="mgempty"><span style="font-size:38px">💬</span><span>Select a conversation</span></div>
+            <div id="mgactive" style="display:none;flex-direction:column;flex:1;">
+              <div class="mgph"><div style="font-size:22px" id="mgpico">💻</div><div><div class="mgpti" id="mgpti">Club</div><div class="mgpsu" id="mgpsu">Category · School</div></div><span class="tag tg" style="margin-left:auto;font-size:10px">● Online</span></div>
+              <div class="mgbody" id="mgbody"></div>
+              <div class="mgfooter"><input class="mginput" id="mginput" placeholder="Type your message…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="mgsbtn" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ GAME ══ -->
+      <div class="view" id="view-game">
+        <div class="ph fi2"><h1>🎮 Club Quiz Game</h1><p>Test your VIT Chennai club knowledge. Earn XP for correct answers!</p></div>
+        <div id="gview">
+          <div class="gcon fi2">
+            <div class="gsbadge">Score: <span id="gscore">0</span></div>
+            <div class="gpbar"><div class="gpfill" id="gpfill" style="width:0%"></div></div>
+            <div id="gactive">
+              <span class="gemoji" id="gemoji">🏛️</span>
+              <div class="gq" id="gq">Loading…</div>
+              <div class="ghint" id="ghint"></div>
+              <div id="gopts"></div>
+              <button class="gnxt" id="gnxt" style="display:none" onclick="nextQ()">Next →</button>
+            </div>
+            <div id="gresult" style="display:none">
+              <span style="font-size:56px;display:block;margin-bottom:16px">🎉</span>
+              <div class="grscore" id="grs">0/10</div>
+              <div style="font-family:var(--font-d);font-size:20px;margin:10px 0" id="grt">Great job!</div>
+              <div style="color:var(--muted2);font-size:13px;margin-bottom:24px" id="grm"></div>
+              <button class="gnxt" onclick="initGame()">Play Again 🔄</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /acont -->
+  </div><!-- /mwrap -->
+</div><!-- /app-shell -->
+
+<script>
+// ═══════════ GLOBALS ═══════════
+var role='student', uname='', uclub='', uschool='';
+var cfil='all', csq='', gameQs=[], cQ=0, gScore=0, answered=false;
+var charts={}, dark=true, aiOpen=false;
+var navHist=['landing'], curPage='landing';
+var vHist=['dashboard'], curView='dashboard';
+var msgStore={}, curMsgClub=null;
+var registeredEvents=new Set();
+
+// ═══════════ CURSOR ═══════════
+var cur=document.getElementById('cursor'), curR=document.getElementById('cursorRing');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.transform='translate('+(mx-5)+'px,'+(my-5)+'px)';});
+(function tick(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.transform='translate('+(rx-15)+'px,'+(ry-15)+'px)';requestAnimationFrame(tick);})();
+
+// ═══════════ THEME ═══════════
+function toggleDark(){
+  dark=!dark;
+  document.body.classList.toggle('light',!dark);
+  document.querySelectorAll('#ldark,#adark').forEach(function(b){b.innerHTML=dark?'<i class="fas fa-moon"></i>':'<i class="fas fa-sun"></i>';});
+  Object.values(charts).forEach(function(c){try{updChartColors(c);}catch(e){}});
+}
+function gc(){return document.body.classList.contains('light')?'#64748b':'#8892a4';}
+function gc2(){return document.body.classList.contains('light')?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)';}
+function updChartColors(c){
+  if(!c||!c.options)return;
+  if(c.options.scales)Object.values(c.options.scales).forEach(function(s){if(s.ticks)s.ticks.color=gc();if(s.grid)s.grid.color=gc2();});
+  if(c.options.plugins&&c.options.plugins.legend&&c.options.plugins.legend.labels)c.options.plugins.legend.labels.color=gc();
+  c.update();
+}
+
+// ═══════════ LOADER ═══════════
+function hideLoader(){var l=document.getElementById('gl');if(l)l.classList.add('hide');}
+setTimeout(hideLoader,2600);
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    hideLoader();
+    try{initReveal();}catch(e){}
+    try{renderClubs();}catch(e){}
+    try{renderEventsTab('past');}catch(e){}
+    try{renderAwards();}catch(e){}
+    try{renderLeaderboard();}catch(e){}
+    try{renderParticipation();}catch(e){}
+    try{renderGrowth();}catch(e){}
+    try{initMsgData();}catch(e){}
+    try{initGame();}catch(e){}
+  },2100);
+});
+
+// ═══════════ REVEAL ═══════════
+function initReveal(){
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.08});
+  document.querySelectorAll('.rev').forEach(function(el){obs.observe(el);});
+}
+function scrollTo2(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+
+// ═══════════ PAGE NAV ═══════════
+function gotoLogin(){
+  // Only called from landing — gate: user must click sign in
+  navHist.push(curPage);
+  curPage='login-page';
+  applyPage('login-page');
+}
+function showPage(id){
+  // Guard: app-shell requires login
+  if(id==='app-shell'&&!uname){gotoLogin();return;}
+  navHist.push(curPage);
+  curPage=id;
+  applyPage(id);
+}
+function applyPage(id){
+  // Explicitly hide ALL pages first (belt + suspenders approach)
+  document.querySelectorAll('.page').forEach(function(p){
+    p.classList.remove('active');
+    p.style.display='none';
+  });
+  var el=document.getElementById(id);
+  if(el){
+    el.style.display=''; // let CSS handle the display value
+    el.classList.add('active');
+    if(id!=='app-shell')window.scrollTo(0,0);
+  }
+  var fab=document.getElementById('aifab');
+  if(id==='app-shell'){fab.classList.remove('hid');}else{fab.classList.add('hid');if(aiOpen)toggleAI();}
+}
+function navBack(){
+  if(navHist.length>0){var p=navHist.pop();curPage=p;applyPage(p);}
+  else{curPage='landing';applyPage('landing');}
+}
+function goBack(){
+  if(vHist.length>1){vHist.pop();var v=vHist[vHist.length-1];_showView(v);}
+  else if(navHist.length>0){navBack();}
+}
+
+// ═══════════ VIEW NAV ═══════════
+function showView(id){
+  vHist.push(id);
+  if(vHist.length>30)vHist.shift();
+  _showView(id);
+}
+function _showView(id){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  var el=document.getElementById('view-'+id);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.sidebar li').forEach(function(li){li.classList.remove('active');});
+  var nav=document.getElementById('snav-'+id);
+  if(nav)nav.classList.add('active');
+  curView=id;
+  var titles={dashboard:'Dashboard',profile:'My Profile',clubs:'Clubs Directory',events:'Events',participation:'Participation',awards:'Awards',growth:'Growth Trends',leaderboard:'Leaderboard',departments:'Schools',predictions:'Predictions',messages:'Messages',game:'Club Quiz'};
+  document.getElementById('vtitle').textContent=titles[id]||id;
+  document.getElementById('vbread').textContent='CampusPulse → '+(titles[id]||id);
+  // Lazy init
+  if(id==='game')initGame();
+  if(id==='predictions')initPredictions();
+  if(id==='departments')renderSchools();
+  if(id==='messages')initMessages();
+}
+
+// ═══════════ LOGIN ═══════════
+var roleConf={
+  student:{title:'Student Sign In',sub:'Browse clubs, events and analytics',showSchool:false,showClub:false},
+  club_head:{title:'Club Head Sign In',sub:'Manage your club, respond to member messages',showSchool:false,showClub:true},
+  hod:{title:'HoD Sign In',sub:"View your school's full club and event analytics",showSchool:true,showClub:false},
+  dean:{title:'Dean / Admin Sign In',sub:'Full campus-wide overview across all 12 schools',showSchool:false,showClub:false}
+};
+function selRole(el,r){
+  document.querySelectorAll('.rchip').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');role=r;
+  var cfg=roleConf[r];
+  document.getElementById('lftitle').textContent=cfg.title;
+  document.getElementById('lfsub').textContent=cfg.sub;
+  document.getElementById('scgrp').style.display=cfg.showSchool?'block':'none';
+  document.getElementById('clgrp').style.display=cfg.showClub?'block':'none';
+}
+function doLogin(){
+  var email=document.getElementById('lemail').value.trim();
+  var pw=document.getElementById('lpw').value;
+  if(!email||!pw){showToast('⚠️','Please fill all fields');return;}
+  uname=email.split('@')[0]||'User';
+  uschool=document.getElementById('lschool').value;
+  uclub=document.getElementById('lclub').value;
+
+  // Set sidebar user
+  var ini=uname.charAt(0).toUpperCase();
+  document.getElementById('uav').textContent=ini;
+  document.getElementById('profav').textContent=ini;
+  document.getElementById('profnm').textContent=uname;
+  document.getElementById('uname').textContent=uname;
+  var rn={student:'Student',club_head:'Club Head',hod:'HoD',dean:'Dean / Admin'};
+  var extra=(uschool?' · '+uschool.toUpperCase():'')+(uclub?' · '+uclub:'');
+  document.getElementById('urole').textContent=rn[role]+extra;
+  document.getElementById('profrb').innerHTML='<i class="fas fa-star"></i> '+(rn[role]||'Student')+extra;
+
+  // Profile stats personalized
+  document.getElementById('pst-events').textContent=registeredEvents.size;
+  if(role==='club_head')document.getElementById('xplv').textContent='👑 Club Head — Level 15';
+  else if(role==='dean')document.getElementById('xplv').textContent='⭐ Dean — Admin Level';
+  else if(role==='hod')document.getElementById('xplv').textContent='🏫 HoD — Level 14';
+
+  // Build personalized dashboard
+  buildDashboard(role);
+
+  // Setup messages context
+  setupMsgContext();
+
+  // Navigate
+  navHist.push(curPage);
+  curPage='app-shell';
+  applyPage('app-shell');
+  vHist=['dashboard'];
+  _showView('dashboard');
+
+  // Init dashboard charts after render
+  setTimeout(function(){initDashCharts();},120);
+
+  // Msg badge
+  var mb=document.getElementById('msgbadge');
+  mb.textContent=role==='club_head'?'5':'3';
+  mb.style.display='inline-flex';
+
+  showToast('✅','Welcome back, '+uname+'! 🎉');
+}
+
+// ═══════════ PERSONALIZED DASHBOARD BUILDER ═══════════
+function buildDashboard(r){
+  var el=document.getElementById('dash-inner');
+  if(!el)return;
+  if(r==='student') el.innerHTML=dashStudent();
+  else if(r==='club_head') el.innerHTML=dashClubHead();
+  else if(r==='hod') el.innerHTML=dashHoD();
+  else if(r==='dean') el.innerHTML=dashDean();
+}
+
+function dashStudent(){
+  return `<div class="ph fi2"><h1>Welcome back, ${uname} 👋</h1><p>Here's what's happening across VIT Chennai clubs today.</p></div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent)"><div class="dklb"><i class="fas fa-calendar-check" style="color:var(--accent)"></i>My Registered Events</div><div class="dkv" id="myreg-count">${registeredEvents.size}</div><div class="dks tu">Click Events to register more</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent2)"><div class="dklb"><i class="fas fa-th-large" style="color:var(--accent2)"></i>Total Clubs</div><div class="dkv">131</div><div class="dks tu">↑ 8 new this year</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent3)"><div class="dklb"><i class="fas fa-users" style="color:var(--accent3)"></i>Campus Participants</div><div class="dkv">5,214</div><div class="dks tu">↑ 34% growth</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent5)"><div class="dklb"><i class="fas fa-trophy" style="color:var(--accent5)"></i>Awards Won</div><div class="dkv">89</div><div class="dks">Across 22 clubs</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent4)"><div class="dklb"><i class="fas fa-fire" style="color:var(--accent4)"></i>Your XP Streak</div><div class="dkv">7🔥</div><div class="dks tu">Days active</div></div>
+  </div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dchart gc7 fi2" style="height:220px"><div class="dctitle">Events per Category</div><canvas id="dc1"></canvas></div>
+    <div class="dchart gc5 fi2" style="height:220px"><div class="dctitle">Club Distribution</div><canvas id="dc2"></canvas></div>
+  </div>
+  <div class="dgrid">
+    <div class="dact gc8 fi2" style="max-height:220px"><div class="dctitle" style="display:flex;align-items:center;gap:7px"><i class="fas fa-bolt" style="color:var(--accent5)"></i>Live Activity</div><div id="actfeed"></div></div>
+    <div class="dins gc4 fi2" style="max-height:220px"><div class="dctitle" style="display:flex;align-items:center;gap:7px"><i class="fas fa-lightbulb" style="color:var(--accent5)"></i>Insights</div>
+      <div class="iit"><div class="idot"></div><p>Robotics Club leads with <strong>18 events</strong> this semester.</p></div>
+      <div class="iit"><div class="idot" style="background:var(--accent2)"></div><p>Participation up <strong>34%</strong>. Cultural clubs driving the surge.</p></div>
+      <div class="iit"><div class="idot" style="background:var(--accent3)"></div><p>IEEE chapters won <strong>23 awards</strong> — most of any group.</p></div>
+      <div class="iit"><div class="idot" style="background:var(--accent5)"></div><p><strong>3 new clubs</strong>: Anime Realm, Havoltz, Seraphic.</p></div>
+    </div>
+  </div>`;
+}
+
+function dashClubHead(){
+  var clubName=uclub||'Your Club';
+  var msgs=msgStore[Object.keys(msgStore).find(function(k){return msgStore[k].name===clubName;})||'']||{messages:[]};
+  var unread=msgs.messages?msgs.messages.filter(function(m){return m.from&&m.from.startsWith('student');}).length:0;
+  return `<div class="ph fi2"><h1>Club Head Dashboard 👑</h1><p>Managing <strong>${clubName}</strong> — your club analytics, inbox, and members.</p></div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent2)"><div class="dklb"><i class="fas fa-envelope" style="color:var(--accent2)"></i>New Messages</div><div class="dkv" style="color:var(--accent2)">${unread>0?unread:'0'}</div><div class="dks" style="color:var(--accent4)">${unread>0?'⚠️ Unread from students':'No new messages'}</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent)"><div class="dklb"><i class="fas fa-calendar-check" style="color:var(--accent)"></i>Events Hosted</div><div class="dkv">18</div><div class="dks tu">↑ 3 this semester</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent3)"><div class="dklb"><i class="fas fa-users" style="color:var(--accent3)"></i>Total Members</div><div class="dkv">120</div><div class="dks tu">↑ 12 new</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent5)"><div class="dklb"><i class="fas fa-trophy" style="color:var(--accent5)"></i>Awards</div><div class="dkv">3</div><div class="dks tu">This year</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent4)"><div class="dklb"><i class="fas fa-star" style="color:var(--accent4)"></i>Pulse Score</div><div class="dkv">9,240</div><div class="dks tu">Rank #1</div></div>
+  </div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dchart gc6 fi2" style="height:210px"><div class="dctitle">Events Trend (${clubName})</div><canvas id="dc1"></canvas></div>
+    <div class="dchart gc6 fi2" style="height:210px"><div class="dctitle">Member Growth</div><canvas id="dc2"></canvas></div>
+  </div>
+  <div class="dgrid">
+    <div class="dact gc12 fi2" style="background:rgba(167,139,250,.05);border-color:rgba(167,139,250,.2);">
+      <div class="dctitle" style="display:flex;align-items:center;justify-content:space-between">
+        <span><i class="fas fa-envelope" style="color:var(--accent2);margin-right:7px"></i>Recent Student Messages</span>
+        <button onclick="showView('messages')" style="padding:5px 13px;background:var(--accent2);color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer">View All →</button>
+      </div>
+      <div id="clubhdmsgs"></div>
+    </div>
+  </div>`;
+}
+
+function dashHoD(){
+  var scName=(document.getElementById('lschool').options[document.getElementById('lschool').selectedIndex]||{}).text||uschool.toUpperCase();
+  var scClubs=CLUBS.filter(function(c){return c.school===uschool;});
+  return `<div class="ph fi2"><h1>HoD Dashboard 🏫</h1><p>Overseeing <strong>${scName}</strong> — ${scClubs.length} clubs, performance and rankings.</p></div>
+  <div class="scbanner fi2"><div style="font-size:32px">🏫</div><div><div class="scbname">${uschool.toUpperCase()}</div><div class="scbsub">${scClubs.length} registered clubs · ${scClubs.filter(function(c){return c.type==='chapter';}).length} chapters · School analytics</div></div></div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent)"><div class="dklb"><i class="fas fa-th-large" style="color:var(--accent)"></i>School Clubs</div><div class="dkv">${scClubs.length}</div><div class="dks tu">In ${uschool.toUpperCase()}</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent2)"><div class="dklb"><i class="fas fa-calendar" style="color:var(--accent2)"></i>Events Hosted</div><div class="dkv">${SCHOOLS.find(function(s){return s.id===uschool;})?SCHOOLS.find(function(s){return s.id===uschool;}).events:0}</div><div class="dks tu">This year</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent3)"><div class="dklb"><i class="fas fa-medal" style="color:var(--accent3)"></i>School Rank</div><div class="dkv">#${SCHOOLS.find(function(s){return s.id===uschool;})?SCHOOLS.find(function(s){return s.id===uschool;}).rank:'–'}</div><div class="dks">Campus-wide</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent5)"><div class="dklb"><i class="fas fa-fire" style="color:var(--accent5)"></i>Pulse Score</div><div class="dkv">${SCHOOLS.find(function(s){return s.id===uschool;})?SCHOOLS.find(function(s){return s.id===uschool;}).score.toLocaleString():'–'}</div><div class="dks tu">↑ 12%</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent4)"><div class="dklb"><i class="fas fa-layer-group" style="color:var(--accent4)"></i>Chapters</div><div class="dkv">${scClubs.filter(function(c){return c.type==='chapter';}).length}</div><div class="dks">Professional</div></div>
+  </div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dchart gc7 fi2" style="height:210px"><div class="dctitle">${uschool.toUpperCase()} Club Performance</div><canvas id="dc1"></canvas></div>
+    <div class="dchart gc5 fi2" style="height:210px"><div class="dctitle">Category Breakdown</div><canvas id="dc2"></canvas></div>
+  </div>
+  <div class="ccard2 fi2">
+    <h3>Clubs in ${uschool.toUpperCase()}</h3>
+    <table class="ptable" style="margin-top:8px">
+      <thead><tr><th>Club</th><th>Category</th><th>Type</th><th>Actions</th></tr></thead>
+      <tbody>${scClubs.map(function(c){var k=c.type==='chapter'?'chapter':c.cat;return '<tr><td style="font-weight:600">'+c.name+'</td><td><span class="tag" style="background:'+CC[k]+'18;color:'+CC[k]+'">'+c.cat+'</span></td><td>'+c.type+'</td><td><button onclick="openMod('+c.id+')" style="padding:4px 10px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);border-radius:6px;color:var(--accent);font-size:11px;cursor:pointer">View</button></td></tr>';}).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function dashDean(){
+  return `<div class="ph fi2"><h1>Dean Dashboard ⭐</h1><p>Full overview of all 12 schools, 131 clubs, and campus-wide performance.</p></div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent)"><div class="dklb"><i class="fas fa-th-large" style="color:var(--accent)"></i>Total Clubs</div><div class="dkv">131</div><div class="dks tu">↑ 8 this year</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent2)"><div class="dklb"><i class="fas fa-building" style="color:var(--accent2)"></i>Active Schools</div><div class="dkv">12</div><div class="dks">All operational</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent3)"><div class="dklb"><i class="fas fa-calendar-check" style="color:var(--accent3)"></i>Total Events</div><div class="dkv">247</div><div class="dks tu">↑ 28% vs last sem</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent5)"><div class="dklb"><i class="fas fa-trophy" style="color:var(--accent5)"></i>Awards Won</div><div class="dkv">89</div><div class="dks">12 international</div></div>
+    <div class="dkpi gc2 fi2" style="--kc:var(--accent4)"><div class="dklb"><i class="fas fa-users" style="color:var(--accent4)"></i>Total Participants</div><div class="dkv">5,214</div><div class="dks tu">↑ 34%</div></div>
+  </div>
+  <div class="dgrid" style="margin-bottom:14px">
+    <div class="dchart gc6 fi2" style="height:210px"><div class="dctitle">Events per Category</div><canvas id="dc1"></canvas></div>
+    <div class="dchart gc6 fi2" style="height:210px"><div class="dctitle">School Performance Radar</div><canvas id="dc2"></canvas></div>
+  </div>
+  <div class="ccard2 fi2"><h3><i class="fas fa-crown" style="color:var(--accent5);margin-right:8px"></i>School Rankings Overview</h3>
+    <table class="deantable" style="margin-top:10px">
+      <thead><tr><th>Rank</th><th>School</th><th>Clubs</th><th>Events</th><th>Pulse Score</th><th>Trend</th></tr></thead>
+      <tbody>${SCHOOLS.map(function(s){return '<tr><td><span class="rnk '+(s.rank===1?'rg':s.rank===2?'rs':s.rank===3?'rb':'')+'">'+s.rank+'</span></td><td><strong>'+s.abbr+'</strong><br><span style="font-size:10px;color:var(--muted)">'+s.name+'</span></td><td>'+s.clubs+'</td><td>'+s.events+'</td><td><span style="font-family:var(--font-d);font-weight:700;color:'+s.color+'">'+s.score.toLocaleString()+'</span></td><td style="color:var(--accent3);font-size:11px">↑ '+(Math.random()*15+2).toFixed(1)+'%</td></tr>';}).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+// ═══════════ DASHBOARD CHARTS ═══════════
+function initDashCharts(){
+  Chart.defaults.font.family="'DM Sans',sans-serif";
+  var c1=document.getElementById('dc1'), c2=document.getElementById('dc2');
+  if(!c1||!c2)return;
+  if(charts.dc1)try{charts.dc1.destroy();}catch(e){}
+  if(charts.dc2)try{charts.dc2.destroy();}catch(e){}
+
+  if(role==='student'||role==='dean'){
+    charts.dc1=new Chart(c1,{type:'bar',data:{labels:['Technical','Cultural','Literary','Wellness','Social','Chapters'],datasets:[{label:'Events',data:[72,45,28,18,22,35],backgroundColor:['#4f8ef7','#a78bfa','#34d399','#fb923c','#f472b6','#60a5fa'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{display:false}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});
+    if(role==='dean'){
+      charts.dc2=new Chart(c2,{type:'radar',data:{labels:['SCOPE','SMEC','SSL','SELECT','SENSE','VITBS'],datasets:[{label:'Score',data:[92,81,78,72,68,59],backgroundColor:'rgba(79,142,247,.12)',borderColor:'#4f8ef7',borderWidth:2,pointBackgroundColor:'#4f8ef7'},{label:'Events',data:[82,45,62,28,22,32],backgroundColor:'rgba(167,139,250,.08)',borderColor:'#a78bfa',borderWidth:1.5,pointBackgroundColor:'#a78bfa'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:gc(),boxWidth:10,font:{size:10}}}},scales:{r:{ticks:{color:gc(),backdropColor:'transparent'},grid:{color:gc2()},pointLabels:{color:gc(),font:{size:9}}}}}});
+    } else {
+      charts.dc2=new Chart(c2,{type:'doughnut',data:{labels:['Technical','Cultural','Literary','Wellness','Social','Chapters'],datasets:[{data:[35,22,12,7,12,24],backgroundColor:['#4f8ef7','#a78bfa','#34d399','#fb923c','#f472b6','#60a5fa'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{color:gc(),boxWidth:9,padding:10,font:{size:10}}}}}});
+    }
+  } else if(role==='club_head'){
+    charts.dc1=new Chart(c1,{type:'line',data:{labels:['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[{label:'Events',data:[2,3,4,2,1,3,4,2],borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.08)',fill:true,tension:.4,pointBackgroundColor:'#a78bfa',pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{display:false}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});
+    charts.dc2=new Chart(c2,{type:'bar',data:{labels:['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[{label:'Members',data:[90,95,102,105,108,114,118,120],backgroundColor:'rgba(79,142,247,.7)',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{display:false}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});
+    // Load club head inbox preview
+    setTimeout(renderClubHeadMsgs,100);
+  } else if(role==='hod'){
+    var scClubs=CLUBS.filter(function(c){return c.school===uschool;});
+    var cats={};scClubs.forEach(function(c){var k=c.type==='chapter'?'chapter':c.cat;cats[k]=(cats[k]||0)+1;});
+    charts.dc1=new Chart(c1,{type:'bar',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:Object.keys(cats).map(function(k){return CC[k]||'#4f8ef7';}),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{display:false}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});
+    charts.dc2=new Chart(c2,{type:'doughnut',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:Object.keys(cats).map(function(k){return CC[k]||'#4f8ef7';}),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:gc(),boxWidth:9,padding:9,font:{size:10}}}}}});
+  }
+
+  // Activity feed for student/dean
+  if(role==='student'||role==='dean'){
+    try{renderActFeed();}catch(e){}
+  }
+}
+
+// ═══════════ ACTIVITY FEED ═══════════
+var ACTS=[
+  {icon:'🤖',bg:'rgba(79,142,247,.12)',title:'Robotics Club posted a new event',meta:'Robotics Club · Technical',t:'2m ago'},
+  {icon:'🎭',bg:'rgba(244,114,182,.12)',title:'Culture IT: Registration open for Nirvana 2026',meta:'Culture IT · Cultural',t:'15m ago'},
+  {icon:'🏆',bg:'rgba(251,191,36,.12)',title:'IEEE-CS won Best Chapter at IEEE Region 10',meta:'IEEE Computer Society',t:'1h ago'},
+  {icon:'🧠',bg:'rgba(167,139,250,.12)',title:'AI Club launched new workshop series',meta:'AI Club · Technical',t:'3h ago'},
+  {icon:'🚀',bg:'rgba(52,211,153,.12)',title:'E-Cell announced Startup Challenge 2026',meta:'E-Cell · Technical',t:'5h ago'},
+];
+function renderActFeed(){
+  var el=document.getElementById('actfeed');
+  if(!el)return;
+  el.innerHTML=ACTS.map(function(a){return '<div class="ait"><div class="aico" style="background:'+a.bg+'">'+a.icon+'</div><div class="ainf"><div class="atin">'+a.title+'</div><div class="atme">'+a.meta+'</div></div><div class="atm">'+a.t+'</div></div>';}).join('');
+}
+
+// ═══════════ CLUB HEAD INBOX PREVIEW ═══════════
+function renderClubHeadMsgs(){
+  var el=document.getElementById('clubhdmsgs');
+  if(!el)return;
+  var club=Object.values(msgStore).find(function(c){return c.name===uclub;});
+  if(!club){el.innerHTML='<div style="color:var(--muted);font-size:13px;padding:12px 0">No messages yet for '+uclub+'</div>';return;}
+  var studentMsgs=club.messages.filter(function(m){return m.from&&m.from.startsWith('student');});
+  if(studentMsgs.length===0){el.innerHTML='<div style="color:var(--muted);font-size:13px;padding:12px 0">No student messages yet.</div>';return;}
+  el.innerHTML=studentMsgs.slice(-4).map(function(m){
+    var sn=m.from.split(':')[1]||'Student';
+    return '<div class="ait"><div class="aico" style="background:rgba(167,139,250,.12)">👤</div><div class="ainf"><div class="atin"><strong>'+sn+'</strong>: '+m.text+'</div><div class="atme">'+m.time+'</div></div><button onclick="showView(\'messages\')" style="padding:4px 10px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);border-radius:6px;color:var(--accent);font-size:10px;cursor:pointer">Reply</button></div>';
+  }).join('');
+}
+
+// ═══════════ CLUBS DATA ═══════════
+var CC={cultural:'#f472b6',technical:'#4f8ef7',literary:'#34d399',wellness:'#fb923c',social:'#facc15',chapter:'#a78bfa'};
+var CE={cultural:'🎭',technical:'💻',literary:'📚',wellness:'🧘',social:'🌍',chapter:'🏛️'};
+var SL={scope:'SCOPE',select:'SELECT',sense:'SENSE',smec:'SMEC',sce:'SCE',sas:'SAS',ssl:'SSL',vitbs:'VITBS',vitsol:'VITSOL',vfit:'VFIT',sbst:'SBST',vsmart:'V-SMART'};
+var DNA={technical:['Innovative','Competitive','Team-Driven','Problem-Solvers'],cultural:['Creative','Expressive','Inclusive','High-Energy'],literary:['Thoughtful','Articulate','Intellectual','Collaborative'],wellness:['Active','Community','Supportive','Balanced'],social:['Impact-Focused','Community-Driven','Diverse','Outreach'],chapter:['Professional','Industry-Linked','Research-Oriented','Prestigious']};
+var CLUBS=[
+  {id:1,name:'Culture IT',cat:'cultural',type:'club',school:'ssl'},{id:2,name:'Music Club',cat:'cultural',type:'club',school:'ssl'},{id:3,name:'TEDxVIT',cat:'cultural',type:'club',school:'ssl'},
+  {id:4,name:'Dance Club',cat:'cultural',type:'club',school:'ssl'},{id:5,name:'Drama Club',cat:'cultural',type:'club',school:'ssl'},{id:6,name:'Fine Arts Club',cat:'cultural',type:'club',school:'ssl'},
+  {id:7,name:'Gaming Club',cat:'cultural',type:'club',school:'scope'},{id:8,name:'Fashion Club',cat:'cultural',type:'club',school:'vfit'},{id:9,name:'Stand-up Comedy Club',cat:'cultural',type:'club',school:'ssl'},
+  {id:10,name:'The Photography Club',cat:'cultural',type:'club',school:'vsmart'},{id:11,name:'VITC Film Society',cat:'cultural',type:'club',school:'vsmart'},{id:12,name:'Designers Club',cat:'cultural',type:'club',school:'vsmart'},
+  {id:13,name:'Events Managers Club',cat:'cultural',type:'club',school:'ssl'},{id:14,name:'Pop Culture Club',cat:'cultural',type:'club',school:'ssl'},{id:15,name:'Animation Club',cat:'cultural',type:'club',school:'vsmart'},
+  {id:16,name:'VITsion Film Makers Club',cat:'cultural',type:'club',school:'vsmart'},{id:17,name:'Seraphic',cat:'cultural',type:'club',school:'vsmart'},{id:18,name:'Anime Realm',cat:'cultural',type:'club',school:'ssl'},
+  {id:19,name:'Short Film Club',cat:'cultural',type:'club',school:'vsmart'},
+  {id:20,name:'Fraternity of Young Innovators (FYI)',cat:'technical',type:'club',school:'scope'},{id:21,name:'Google Developer Groups on Campus',cat:'technical',type:'club',school:'scope'},
+  {id:22,name:'E-Cell',cat:'technical',type:'club',school:'vitbs'},{id:23,name:'IoThinc',cat:'technical',type:'club',school:'scope'},{id:24,name:'Linux Club',cat:'technical',type:'club',school:'scope'},
+  {id:25,name:'Robotics Club',cat:'technical',type:'club',school:'smec'},{id:26,name:'Game Development Club',cat:'technical',type:'club',school:'scope'},{id:27,name:'Aerospace Club',cat:'technical',type:'club',school:'smec'},
+  {id:28,name:'Android Club',cat:'technical',type:'club',school:'scope'},{id:29,name:'Autonomous Unmanned Vehicle Club',cat:'technical',type:'club',school:'smec'},{id:30,name:'AutoVIT',cat:'technical',type:'club',school:'smec'},
+  {id:31,name:'CAD Club',cat:'technical',type:'club',school:'smec'},{id:32,name:'CiviTek',cat:'technical',type:'club',school:'sce'},{id:33,name:'Cloud Computing Club',cat:'technical',type:'club',school:'scope'},
+  {id:34,name:'Data Science Club',cat:'technical',type:'club',school:'scope'},{id:35,name:'Humanoid Club',cat:'technical',type:'club',school:'smec'},{id:36,name:'Microsoft Innovation Club',cat:'technical',type:'club',school:'scope'},
+  {id:37,name:'Open Source Programming Club',cat:'technical',type:'club',school:'scope'},{id:38,name:'The Hack Club',cat:'technical',type:'club',school:'scope'},{id:39,name:'Zero Bugs Club',cat:'technical',type:'club',school:'scope'},
+  {id:40,name:'Mathematics Club',cat:'technical',type:'club',school:'sas'},{id:41,name:'Nexus',cat:'technical',type:'club',school:'scope'},{id:42,name:'Newton School Coding Club',cat:'technical',type:'club',school:'scope'},
+  {id:43,name:'Virtual Reality Club',cat:'technical',type:'club',school:'scope'},{id:44,name:'Artificial Intelligence Club',cat:'technical',type:'club',school:'scope'},{id:45,name:'iSpace',cat:'technical',type:'club',school:'smec'},
+  {id:46,name:'Havoltz',cat:'technical',type:'club',school:'select'},{id:47,name:'Prodinno',cat:'technical',type:'club',school:'scope'},{id:48,name:'Business Innovation Community',cat:'technical',type:'club',school:'vitbs'},
+  {id:49,name:'Bionary Club',cat:'technical',type:'club',school:'scope'},
+  {id:50,name:'Socrates',cat:'literary',type:'club',school:'ssl'},{id:51,name:'Bengali Literary Society',cat:'literary',type:'club',school:'ssl'},{id:52,name:'English Literary Association',cat:'literary',type:'club',school:'ssl'},
+  {id:53,name:'Hindi Literary Association',cat:'literary',type:'club',school:'ssl'},{id:54,name:'Tamil Mandram',cat:'literary',type:'club',school:'ssl'},{id:55,name:'Telugu Literary Association',cat:'literary',type:'club',school:'ssl'},
+  {id:56,name:'Malayalam Literary Association',cat:'literary',type:'club',school:'ssl'},{id:57,name:'Kannada Literary Association',cat:'literary',type:'club',school:'ssl'},{id:58,name:'The Capsule — Newsletter Club',cat:'literary',type:'club',school:'ssl'},
+  {id:59,name:'VITsol Debate Society',cat:'literary',type:'club',school:'vitsol'},{id:60,name:'French Club',cat:'literary',type:'club',school:'ssl'},{id:61,name:'Japanese Club',cat:'literary',type:'club',school:'ssl'},
+  {id:62,name:'Gujarati Literary Association',cat:'literary',type:'club',school:'ssl'},
+  {id:63,name:'Culinary Club',cat:'wellness',type:'club',school:'sbst'},{id:64,name:'Fitness Club',cat:'wellness',type:'club',school:'sbst'},{id:65,name:'Health Club',cat:'wellness',type:'club',school:'sbst'},
+  {id:66,name:'Nutrition Club',cat:'wellness',type:'club',school:'sbst'},{id:67,name:'Sports Club',cat:'wellness',type:'club',school:'smec'},{id:68,name:'Trekking Club',cat:'wellness',type:'club',school:'smec'},
+  {id:69,name:'Yoga Club',cat:'wellness',type:'club',school:'sbst'},{id:70,name:'Delish Club',cat:'wellness',type:'club',school:'sbst'},
+  {id:71,name:'NSS',cat:'social',type:'club',school:'ssl'},{id:72,name:'Woman Development Cell',cat:'social',type:'club',school:'ssl'},{id:73,name:'Yuva',cat:'social',type:'club',school:'ssl'},
+  {id:74,name:'Dream Merchants',cat:'social',type:'club',school:'vitbs'},{id:75,name:'E2PC',cat:'social',type:'club',school:'sce'},{id:76,name:'VITaram',cat:'social',type:'club',school:'ssl'},
+  {id:77,name:'180DC',cat:'social',type:'club',school:'vitbs'},{id:78,name:'Sahayatha',cat:'social',type:'club',school:'ssl'},{id:79,name:'VIT Finance Club',cat:'social',type:'club',school:'vitbs'},
+  {id:80,name:'Mharo Rajasthan',cat:'social',type:'club',school:'ssl'},{id:81,name:'Sangam Club',cat:'social',type:'club',school:'ssl'},{id:82,name:'Haryana Hood',cat:'social',type:'club',school:'ssl'},
+  {id:108,name:'CodeChef — VIT Chennai',cat:'technical',type:'chapter',school:'scope'},{id:109,name:'ISHRAE Student Chapter',cat:'technical',type:'chapter',school:'smec'},
+  {id:110,name:'ENFUSE',cat:'technical',type:'chapter',school:'select'},{id:111,name:'Indian Concrete Institute',cat:'technical',type:'chapter',school:'sce'},
+  {id:113,name:'SAE',cat:'technical',type:'chapter',school:'smec'},{id:114,name:'SEDS Antariksh',cat:'technical',type:'chapter',school:'smec'},
+  {id:115,name:'Optical Society of America',cat:'technical',type:'chapter',school:'sense'},{id:116,name:'CYSCOM',cat:'technical',type:'chapter',school:'scope'},
+  {id:117,name:'SPIE Student Chapter',cat:'technical',type:'chapter',school:'sense'},{id:118,name:'IEEE',cat:'technical',type:'chapter',school:'select'},
+  {id:119,name:'IEEE Computer Society',cat:'technical',type:'chapter',school:'scope'},{id:120,name:'IEEE-PES',cat:'technical',type:'chapter',school:'select'},
+  {id:121,name:'IEEE-RAS',cat:'technical',type:'chapter',school:'smec'},{id:122,name:'IEEE-SPS',cat:'technical',type:'chapter',school:'sense'},
+  {id:123,name:'IEEE-WIE',cat:'social',type:'chapter',school:'select'},{id:124,name:'IEEE Photonics Society',cat:'technical',type:'chapter',school:'sense'},
+  {id:125,name:'CITTAA Student Chapter',cat:'technical',type:'chapter',school:'scope'},{id:126,name:'DAO Community',cat:'technical',type:'chapter',school:'scope'},
+  {id:127,name:'ACM Student Chapter',cat:'technical',type:'chapter',school:'scope'},{id:128,name:'IEEE-EMBS',cat:'technical',type:'chapter',school:'sbst'},
+  {id:129,name:'Toastmasters International',cat:'literary',type:'chapter',school:'ssl'},{id:130,name:'ICSD',cat:'technical',type:'chapter',school:'sense'},
+  {id:131,name:'ASME',cat:'technical',type:'chapter',school:'smec'},
+];
+
+function renderClubs(){
+  var q=csq.toLowerCase();
+  var list=CLUBS.filter(function(c){
+    var mc=cfil==='all'||(cfil==='chapter'?c.type==='chapter':c.cat===cfil);
+    return mc&&c.name.toLowerCase().includes(q);
+  });
+  document.getElementById('clbl').textContent=list.length+' clubs';
+  var key=function(c){return c.type==='chapter'?'chapter':c.cat;};
+  document.getElementById('clubsgrid').innerHTML=list.map(function(c){
+    return '<div class="clu fi2" style="--cc:'+CC[key(c)]+'" onclick="openMod('+c.id+')"><div class="cnum">#'+String(c.id).padStart(3,'0')+'</div><div class="cnm">'+c.name+'</div><div style="display:flex;align-items:center;justify-content:space-between"><span class="tag" style="background:'+CC[key(c)]+'18;color:'+CC[key(c)]+'">'+CE[key(c)]+' '+(c.type==='chapter'?'Chapter':c.cat.charAt(0).toUpperCase()+c.cat.slice(1))+'</span><span style="font-size:17px">'+CE[key(c)]+'</span></div><div class="csch"><i class="fas fa-building" style="margin-right:3px"></i>'+(SL[c.school]||c.school)+'</div></div>';
+  }).join('');
+}
+function setFilter(el,f){document.querySelectorAll('.fbtn').forEach(function(b){b.classList.remove('act');});el.classList.add('act');cfil=f;renderClubs();}
+function filterClubs(){csq=document.getElementById('csearch').value;renderClubs();}
+
+// ═══════════ CLUB MODAL ═══════════
+function openMod(id){
+  var c=CLUBS.find(function(x){return x.id===id;});if(!c)return;
+  var k=c.type==='chapter'?'chapter':c.cat;
+  var ps=Math.floor(65+Math.random()*30),ev=Math.floor(4+Math.random()*18),mb=Math.floor(20+Math.random()*200),aw=Math.floor(Math.random()*8);
+  var dna=DNA[c.cat]||DNA.technical;
+  document.getElementById('mhdr').innerHTML='<div class="mclico" style="background:'+CC[k]+'18">'+CE[k]+'</div><div><div class="mcln">'+c.name+'</div><div class="mclsc">'+(SL[c.school]||c.school)+' · <span class="tag" style="background:'+CC[k]+'18;color:'+CC[k]+'">'+c.cat+'</span></div></div><div style="margin-left:auto;text-align:center"><div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--accent)">'+ps+'</div><div style="font-size:9px;color:var(--muted)">PULSE</div></div>';
+  document.getElementById('mbody').innerHTML='<div class="mstrow"><div class="mst"><div class="mstn" style="color:var(--accent)">'+ev+'</div><div class="mstl">Events</div></div><div class="mst"><div class="mstn" style="color:var(--accent2)">'+mb+'</div><div class="mstl">Members</div></div><div class="mst"><div class="mstn" style="color:var(--accent5)">'+aw+'</div><div class="mstl">Awards</div></div><div class="mst"><div class="mstn" style="color:var(--accent3)">'+(80+Math.floor(Math.random()*18))+'%</div><div class="mstl">Engagement</div></div></div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px">Club DNA</div><div class="dnatags">'+dna.map(function(t){return '<span class="dnatag">'+t+'</span>';}).join('')+'<span class="dnatag" style="border-color:'+CC[k]+'40;color:'+CC[k]+'">'+c.cat+'</span></div><div style="font-size:13px;color:var(--muted2);line-height:1.6;margin-top:10px">A vibrant '+(c.type==='chapter'?'professional chapter':'club')+' at VIT Chennai, active in '+c.cat+' activities with regular events, workshops, and competitions.</div><button class="ctcbtn" onclick="closeMod();showView(\'messages\');openMsgClub('+c.id+')"><i class="fas fa-envelope"></i> Contact '+c.name.split(' ').slice(0,2).join(' ')+'</button>';
+  document.getElementById('cmodal').classList.add('open');
+}
+function closeMod(){document.getElementById('cmodal').classList.remove('open');}
+
+// ═══════════ EVENTS ═══════════
+var EPAST=[
+  {id:1,name:'RoboWars 2026',club:'Robotics Club',day:15,mon:'Mar',p:342,cat:'technical'},
+  {id:2,name:'Nirvana 2026 — Cultural Fest',club:'Culture IT',day:10,mon:'Feb',p:1240,cat:'cultural'},
+  {id:3,name:'TEDxVIT: Future Minds',club:'TEDxVIT',day:5,mon:'Feb',p:580,cat:'cultural'},
+  {id:4,name:'Hack-o-Mania 2026',club:'The Hack Club',day:28,mon:'Jan',p:420,cat:'technical'},
+  {id:5,name:'ICPC VIT Qualifier',club:'ACM Student Chapter',day:20,mon:'Jan',p:310,cat:'technical'},
+  {id:6,name:'AI Bootcamp 2026',club:'Artificial Intelligence Club',day:14,mon:'Jan',p:230,cat:'technical'},
+  {id:7,name:'Startup Summit',club:'E-Cell',day:8,mon:'Jan',p:195,cat:'technical'},
+  {id:8,name:'Rhythm & Soul — Dance Fest',club:'Dance Club',day:20,mon:'Dec',p:490,cat:'cultural'},
+];
+var EUPC=[
+  {id:101,name:'Data Science Challenge',club:'Data Science Club',day:5,mon:'Apr',p:200,cat:'technical'},
+  {id:102,name:'Spring Literary Fest',club:'English Literary Association',day:12,mon:'Apr',p:150,cat:'literary'},
+  {id:103,name:'SAE Auto Expo',club:'SAE',day:18,mon:'Apr',p:280,cat:'technical'},
+  {id:104,name:'VIT Fashion Week',club:'Fashion Club',day:25,mon:'Apr',p:350,cat:'cultural'},
+  {id:105,name:'Cloud Summit 2026',club:'Cloud Computing Club',day:2,mon:'May',p:180,cat:'technical'},
+  {id:106,name:'NSS Annual Day',club:'NSS',day:15,mon:'May',p:400,cat:'social'},
+  {id:107,name:'Robotics Workshop',club:'Robotics Club',day:22,mon:'May',p:160,cat:'technical'},
+];
+function switchEtab(el,tab){
+  document.querySelectorAll('.et').forEach(function(e){e.classList.remove('act');});
+  el.classList.add('act');
+  renderEventsTab(tab);
+}
+function renderEventsTab(tab){
+  var el=document.getElementById('evcontent');
+  if(!el)return;
+  if(tab==='gallery'){
+    el.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">'+EPAST.map(function(e){return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:var(--tr)" onmouseover="this.style.transform=\'scale(1.02)\'" onmouseout="this.style.transform=\'scale(1)\'"><div style="height:130px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,'+CC[e.cat]+'18,'+CC[e.cat]+'08)">'+CE[e.cat]+'</div><div style="padding:12px"><div style="font-weight:600;font-size:12px;margin-bottom:2px">'+e.name+'</div><div style="font-size:10px;color:var(--muted)">'+e.club+'</div></div></div>';}).join('')+'</div>';
+    return;
+  }
+  var list=tab==='past'?EPAST:EUPC;
+  el.innerHTML=list.map(function(e){
+    var isReg=registeredEvents.has(e.id);
+    var regBtn=tab==='upcoming'?'<button class="regbtn '+(isReg?'reged':'unreg')+'" id="regbtn-'+e.id+'" onclick="toggleReg('+e.id+',this)">'+(isReg?'✓ Registered':'Register')+'</button>':'';
+    return '<div class="erow fi2"><div class="edb"><div class="edy">'+e.day+'</div><div class="emn">'+e.mon+'</div></div><div class="einf"><div class="enm">'+e.name+'</div><div class="ecl">'+e.club+' · <span class="tag" style="background:'+CC[e.cat]+'18;color:'+CC[e.cat]+';font-size:9px;padding:2px 7px">'+e.cat+'</span></div></div><div class="estat"><strong>'+e.p+'</strong><span>participants</span></div>'+regBtn+'</div>';
+  }).join('');
+}
+function toggleReg(id,btn){
+  if(registeredEvents.has(id)){
+    registeredEvents.delete(id);
+    btn.textContent='Register';btn.className='regbtn unreg';
+    showToast('📅','Unregistered from event');
+  } else {
+    registeredEvents.add(id);
+    btn.textContent='✓ Registered';btn.className='regbtn reged';
+    showToast('🎉','Successfully registered! +20 XP earned');
+    // Update profile count
+    var pc=document.getElementById('pst-events');if(pc)pc.textContent=registeredEvents.size;
+    var rc=document.getElementById('myreg-count');if(rc)rc.textContent=registeredEvents.size;
+  }
+}
+
+// ═══════════ PARTICIPATION ═══════════
+function renderParticipation(){
+  var pd=[
+    {cat:'Technical',events:72,p:2840,rate:89,color:'var(--accent)'},
+    {cat:'Cultural',events:45,p:1580,rate:76,color:'var(--accent4)'},
+    {cat:'Literary',events:28,p:620,rate:68,color:'var(--accent3)'},
+    {cat:'Wellness',events:18,p:380,rate:71,color:'var(--accent6)'},
+    {cat:'Social',events:22,p:490,rate:72,color:'var(--accent5)'},
+    {cat:'Chapters',events:35,p:1240,rate:84,color:'var(--accent2)'},
+  ];
+  var tb=document.getElementById('parttb');
+  if(tb)tb.innerHTML=pd.map(function(p){return '<tr><td>'+p.cat+'</td><td>'+p.events+'</td><td>'+p.p.toLocaleString()+'</td><td style="color:'+p.color+';font-weight:600">'+p.rate+'%</td><td><div class="pbar"><div class="pfill" style="width:'+p.rate+'%;background:'+p.color+'"></div></div></td></tr>';}).join('');
+  setTimeout(function(){
+    var c1=document.getElementById('partTrend'),c2=document.getElementById('partMonth');
+    if(c1&&!c1._init){c1._init=true;new Chart(c1,{type:'line',data:{labels:['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6'],datasets:[{data:[1200,1800,2400,3100,4200,5214],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.08)',fill:true,tension:.4,pointBackgroundColor:'#4f8ef7',pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{color:gc2()}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});}
+    if(c2&&!c2._init){c2._init=true;new Chart(c2,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{data:[12,18,25,30,22,15,8,20,35,42,38,28],backgroundColor:'rgba(167,139,250,.7)',borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{display:false}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});}
+  },80);
+}
+
+// ═══════════ AWARDS ═══════════
+var AWARDS=[
+  {e:'🥇',t:'Best Technical Club 2026',c:'Robotics Club',l:'National',ac:'rgba(251,191,36',col:'var(--accent5)'},
+  {e:'🌍',t:'IEEE Region 10 Best Chapter',c:'IEEE Computer Society',l:'International',ac:'rgba(79,142,247',col:'var(--accent)'},
+  {e:'🏆',t:'Best Cultural Fest — Nirvana 2026',c:'Culture IT',l:'National',ac:'rgba(244,114,182',col:'var(--accent4)'},
+  {e:'🎤',t:'Best TEDx Event South India',c:'TEDxVIT',l:'Regional',ac:'rgba(167,139,250',col:'var(--accent2)'},
+  {e:'🤖',t:'SPIE International Award',c:'SPIE Student Chapter',l:'International',ac:'rgba(52,211,153',col:'var(--accent3)'},
+  {e:'💻',t:'Best Hackathon Organisation',c:'The Hack Club',l:'National',ac:'rgba(79,142,247',col:'var(--accent)'},
+  {e:'🚀',t:'Top Startup Incubator Cell',c:'E-Cell',l:'National',ac:'rgba(251,146,60',col:'var(--accent6)'},
+  {e:'📸',t:'Best Media Club Award',c:'VITC Film Society',l:'Intra-VIT',ac:'rgba(244,114,182',col:'var(--accent4)'},
+];
+function renderAwards(){
+  var el=document.getElementById('awgrid');if(!el)return;
+  el.innerHTML=AWARDS.map(function(a){return '<div class="awcard fi2" style="--ac:'+a.ac+'"><div style="font-size:38px;margin-bottom:10px">'+a.e+'</div><div class="aw-t">'+a.t+'</div><div class="aw-c">'+a.c+'</div><span class="tag" style="background:'+a.ac+'.12);color:'+a.col+';border:1px solid '+a.ac+'.25)">'+a.l+'</span></div>';}).join('');
+}
+
+// ═══════════ LEADERBOARD ═══════════
+var LBD=[
+  {r:1,name:'Robotics Club',cat:'technical',sc:'SMEC',ev:18,mb:120,score:9240},
+  {r:2,name:'Culture IT',cat:'cultural',sc:'SSL',ev:14,mb:200,score:8820},
+  {r:3,name:'IEEE Computer Society',cat:'chapter',sc:'SCOPE',ev:12,mb:95,score:8410},
+  {r:4,name:'TEDxVIT',cat:'cultural',sc:'SSL',ev:8,mb:150,score:7950},
+  {r:5,name:'Artificial Intelligence Club',cat:'technical',sc:'SCOPE',ev:15,mb:110,score:7680},
+  {r:6,name:'The Hack Club',cat:'technical',sc:'SCOPE',ev:11,mb:90,score:7420},
+  {r:7,name:'ACM Student Chapter',cat:'chapter',sc:'SCOPE',ev:10,mb:80,score:7100},
+  {r:8,name:'E-Cell',cat:'technical',sc:'VITBS',ev:9,mb:105,score:6870},
+  {r:9,name:'Dance Club',cat:'cultural',sc:'SSL',ev:12,mb:180,score:6540},
+  {r:10,name:'Data Science Club',cat:'technical',sc:'SCOPE',ev:10,mb:100,score:6280},
+];
+function renderLeaderboard(){
+  var el=document.getElementById('lbtable');if(!el)return;
+  var mx=LBD[0].score;
+  el.innerHTML='<thead><tr><th>#</th><th>Club</th><th>Category</th><th>School</th><th>Events</th><th>Members</th><th>Pulse Score</th><th>Trend</th></tr></thead><tbody>'+LBD.map(function(c){
+    var rc=c.r===1?'rg':c.r===2?'rs':c.r===3?'rb':'';
+    var medal=c.r<=3?['🥇','🥈','🥉'][c.r-1]:c.r;
+    return '<tr><td><span class="rnk '+rc+'">'+medal+'</span></td><td style="font-weight:600">'+c.name+'</td><td><span class="tag" style="background:'+CC[c.cat]+'18;color:'+CC[c.cat]+'">'+c.cat+'</span></td><td>'+c.sc+'</td><td>'+c.ev+'</td><td>'+c.mb+'</td><td><div style="display:flex;align-items:center;gap:9px"><div class="sbar"><div class="sfill" style="width:'+(c.score/mx*100)+'%"></div></div><span style="font-family:var(--font-d);font-size:12px;font-weight:700">'+c.score.toLocaleString()+'</span></div></td><td style="color:var(--accent3);font-size:11px">↑ '+(Math.random()*15+2).toFixed(1)+'%</td></tr>';
+  }).join('')+'</tbody>';
+}
+
+// ═══════════ SCHOOLS ═══════════
+var SCHOOLS=[
+  {id:'scope',name:'School of Computer Science & Engineering',abbr:'SCOPE',color:'#4f8ef7',score:9200,clubs:20,events:82,rank:1},
+  {id:'smec',name:'School of Mechanical Engineering',abbr:'SMEC',color:'#34d399',score:8100,clubs:10,events:45,rank:2},
+  {id:'ssl',name:'School of Social Sciences & Languages',abbr:'SSL',color:'#f472b6',score:7800,clubs:24,events:62,rank:3},
+  {id:'select',name:'School of Electrical Engineering',abbr:'SELECT',color:'#fbbf24',score:7200,clubs:5,events:28,rank:4},
+  {id:'sense',name:'School of Electronics Engineering',abbr:'SENSE',color:'#a78bfa',score:6800,clubs:6,events:22,rank:5},
+  {id:'vitbs',name:'VIT Business School',abbr:'VITBS',color:'#fb923c',score:5900,clubs:7,events:32,rank:6},
+  {id:'sas',name:'School of Advanced Sciences',abbr:'SAS',color:'#60a5fa',score:4800,clubs:2,events:11,rank:7},
+  {id:'sbst',name:'School of Bio Sciences and Technology',abbr:'SBST',color:'#6ee7b7',score:3200,clubs:5,events:14,rank:8},
+  {id:'sce',name:'School of Civil Engineering',abbr:'SCE',color:'#c4b5fd',score:2900,clubs:3,events:10,rank:9},
+  {id:'vsmart',name:'V-SMART — Media Arts & Technology',abbr:'V-SMART',color:'#f9a8d4',score:2800,clubs:6,events:12,rank:10},
+  {id:'vitsol',name:'VIT School of Law',abbr:'VITSOL',color:'#fcd34d',score:2200,clubs:2,events:8,rank:11},
+  {id:'vfit',name:'VIT Fashion Institute of Technology',abbr:'VFIT',color:'#99f6e4',score:1800,clubs:2,events:6,rank:12},
+];
+function renderSchools(){
+  var g=document.getElementById('scgrid');if(!g)return;
+  g.innerHTML=SCHOOLS.map(function(s){
+    var sc=CLUBS.filter(function(c){return c.school===s.id;});
+    return '<div class="sccard" style="--sc:'+s.color+'" onclick="this.classList.toggle(\'exp\')"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="scname">'+s.abbr+'</div><div class="scfull">'+s.name+'</div></div><span class="tag" style="background:'+s.color+'22;color:'+s.color+'">#'+s.rank+'</span></div><div class="scstats" style="margin-top:10px"><div class="scst"><div class="scsn" style="color:'+s.color+'">'+s.clubs+'</div><div class="scsl">Clubs</div></div><div class="scst"><div class="scsn" style="color:'+s.color+'">'+s.events+'</div><div class="scsl">Events</div></div><div class="scst"><div class="scsn" style="color:'+s.color+'">'+s.score.toLocaleString()+'</div><div class="scsl">Score</div></div></div><div class="sccl">'+sc.map(function(c){var k=c.type==='chapter'?'chapter':c.cat;return '<div class="scli"><span>'+c.name+'</span><span class="tag" style="background:'+CC[k]+'18;color:'+CC[k]+';font-size:9px">'+c.type+'</span></div>';}).join('')+(sc.length===0?'<div style="color:var(--muted);font-size:11px;padding:5px 0">No clubs mapped</div>':'')+'</div><div style="text-align:center;margin-top:10px;font-size:10px;color:var(--muted)">Tap to expand clubs ↕</div></div>';
+  }).join('');
+  setTimeout(function(){
+    var c1=document.getElementById('dClubs'),c2=document.getElementById('dRadar');
+    if(c1&&!c1._init){c1._init=true;new Chart(c1,{type:'bar',data:{labels:SCHOOLS.map(function(s){return s.abbr;}),datasets:[{data:SCHOOLS.map(function(s){return s.clubs;}),backgroundColor:SCHOOLS.map(function(s){return s.color;}),borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc(),font:{size:9}},grid:{display:false}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});}
+    if(c2&&!c2._init){c2._init=true;new Chart(c2,{type:'radar',data:{labels:SCHOOLS.slice(0,6).map(function(s){return s.abbr;}),datasets:[{label:'Score',data:SCHOOLS.slice(0,6).map(function(s){return Math.round(s.score/100);}),backgroundColor:'rgba(79,142,247,.12)',borderColor:'#4f8ef7',borderWidth:2,pointBackgroundColor:'#4f8ef7'},{label:'Events',data:SCHOOLS.slice(0,6).map(function(s){return s.events;}),backgroundColor:'rgba(167,139,250,.08)',borderColor:'#a78bfa',borderWidth:1.5,pointBackgroundColor:'#a78bfa'}]},options:{responsive:true,plugins:{legend:{labels:{color:gc(),boxWidth:9,font:{size:10}}}},scales:{r:{ticks:{color:gc(),backdropColor:'transparent'},grid:{color:gc2()},pointLabels:{color:gc(),font:{size:9}}}}}});}
+  },80);
+}
+
+// ═══════════ GROWTH ═══════════
+function renderGrowth(){
+  setTimeout(function(){
+    var cs={gClubs:[{type:'line',data:{labels:['2020','2021','2022','2023','2024','2025','2026'],datasets:[{data:[68,72,85,98,112,124,131],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.08)',fill:true,tension:.4,pointBackgroundColor:'#4f8ef7',pointRadius:4}]},opts:{legend:false}}],gPart:[{type:'bar',data:{labels:['2021','2022','2023','2024','2025','2026'],datasets:[{data:[1200,1800,2600,3400,4500,5214],backgroundColor:'rgba(167,139,250,.7)',borderRadius:6}]},opts:{legend:false}}],gAwards:[{type:'bar',data:{labels:['2022','2023','2024','2025','2026'],datasets:[{data:[18,28,44,62,89],backgroundColor:'rgba(251,191,36,.7)',borderRadius:6}]},opts:{legend:false}}]};
+    Object.keys(cs).forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&!el._init){el._init=true;var cfg=cs[id][0];new Chart(el,{type:cfg.type,data:cfg.data,options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:gc()},grid:{display:cfg.type==='bar'?false:undefined,color:gc2()}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});}
+    });
+    var gr=document.getElementById('gRadar');
+    if(gr&&!gr._init){gr._init=true;new Chart(gr,{type:'radar',data:{labels:['Technical','Cultural','Literary','Wellness','Social','Chapters'],datasets:[{label:'2025',data:[72,45,28,18,22,35],backgroundColor:'rgba(79,142,247,.1)',borderColor:'rgba(79,142,247,.5)',borderWidth:1.5,pointRadius:3},{label:'2026',data:[88,58,36,24,28,45],backgroundColor:'rgba(52,211,153,.1)',borderColor:'#34d399',borderWidth:2,pointBackgroundColor:'#34d399',pointRadius:3}]},options:{responsive:true,plugins:{legend:{labels:{color:gc(),boxWidth:9}}},scales:{r:{ticks:{color:gc(),backdropColor:'transparent'},grid:{color:gc2()},pointLabels:{color:gc(),font:{size:9}}}}}});}
+  },80);
+}
+
+// ═══════════ PREDICTIONS ═══════════
+function initPredictions(){
+  var pc=[{r:1,name:'Artificial Intelligence Club',reason:'AI/ML surge + faculty partnership',pct:'+34%'},{r:2,name:'Robotics Club',reason:'National RoboWars qualifier upcoming',pct:'+28%'},{r:3,name:'GDG on Campus',reason:'Google partnership announced',pct:'+22%'},{r:4,name:'E-Cell',reason:'Startup Challenge going national',pct:'+18%'},{r:5,name:'IEEE-CS',reason:'Region 10 hosting rights secured',pct:'+15%'}];
+  var pe=[{r:1,name:'AI & Future Tech Summit',reason:'Trending topic, 600+ expected',pct:'High'},{r:2,name:'Nirvana Cultural Fest',reason:'Historically largest campus event',pct:'Very High'},{r:3,name:'VIT Startup Challenge',reason:'National media coverage expected',pct:'High'},{r:4,name:'Inter-NIT Robocon',reason:'Robotics Club qualification expected',pct:'Moderate'}];
+  var e1=document.getElementById('predclubs'),e2=document.getElementById('predevents');
+  if(e1)e1.innerHTML=pc.map(function(p){return '<div class="preditem"><div class="prdrk">'+p.r+'</div><div class="prdi"><div class="prdc">'+p.name+'</div><div class="prdr">'+p.reason+'</div></div><div class="prdp">'+p.pct+'</div></div>';}).join('');
+  if(e2)e2.innerHTML=pe.map(function(p){return '<div class="preditem"><div class="prdrk">'+p.r+'</div><div class="prdi"><div class="prdc">'+p.name+'</div><div class="prdr">'+p.reason+'</div></div><div class="prdp" style="color:var(--accent2)">'+p.pct+'</div></div>';}).join('');
+  setTimeout(function(){
+    var pc=document.getElementById('predChart');
+    if(pc&&!pc._init){pc._init=true;new Chart(pc,{type:'line',data:{labels:['Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26 proj','May 26 proj'],datasets:[{label:'Actual',data:[7200,7500,7800,8000,8400,8700,9240,null,null],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.08)',fill:true,tension:.4,pointBackgroundColor:'#4f8ef7',pointRadius:4},{label:'Forecast',data:[null,null,null,null,null,null,9240,9800,10500],borderColor:'#34d399',borderDash:[6,4],backgroundColor:'rgba(52,211,153,.06)',fill:true,tension:.4,pointBackgroundColor:'#34d399',pointRadius:3}]},options:{responsive:true,plugins:{legend:{labels:{color:gc(),boxWidth:9,font:{size:10}}}},scales:{x:{ticks:{color:gc(),font:{size:9}},grid:{color:gc2()}},y:{ticks:{color:gc()},grid:{color:gc2()}}}}});}
+  },80);
+}
+
+// ═══════════ MESSAGING ═══════════
+function initMsgData(){
+  var clubs=[
+    {id:25,name:'Robotics Club',emoji:'🤖',cat:'technical',school:'SMEC'},
+    {id:44,name:'Artificial Intelligence Club',emoji:'🧠',cat:'technical',school:'SCOPE'},
+    {id:3,name:'TEDxVIT',emoji:'🎤',cat:'cultural',school:'SSL'},
+    {id:38,name:'The Hack Club',emoji:'💻',cat:'technical',school:'SCOPE'},
+    {id:22,name:'E-Cell',emoji:'🚀',cat:'technical',school:'VITBS'},
+  ];
+  clubs.forEach(function(c){
+    msgStore[c.id]={...c,messages:[
+      {from:'club',text:'Hi! Welcome to '+c.name+'\'s inbox. How can we help you today?',time:'9:00 AM'}
+    ]};
+  });
+  // Pre-seed club head messages if club_head is selected
+  if(uclub){
+    var found=clubs.find(function(c){return c.name===uclub;});
+    if(found){
+      msgStore[found.id].messages.push({from:'student:Arun',text:'Hi! I wanted to know if there are any upcoming events I can join as a first-year student?',time:'10:15 AM'});
+      msgStore[found.id].messages.push({from:'student:Priya',text:'Can you share the workshop details for next week? And is it open for all students?',time:'11:30 AM'});
+      msgStore[found.id].messages.push({from:'student:Ravi',text:'Hello! I am interested in joining your club. What is the application process?',time:'2:00 PM'});
+    }
+  }
+}
+function setupMsgContext(){
+  var mb=document.getElementById('msgbadge');
+  mb.textContent=role==='club_head'?'3':'2';
+  document.getElementById('msgdesc').textContent=role==='club_head'?'Messages from students to your club ('+uclub+'). Read and reply below.':'Contact any club directly. Club heads will respond.';
+}
+function initMessages(){
+  var le=document.getElementById('mgclist');
+  if(!le)return;
+  var clubs=Object.values(msgStore);
+  le.innerHTML=clubs.map(function(c){
+    var unread=role==='club_head'&&c.name===uclub?c.messages.filter(function(m){return m.from&&m.from.startsWith('student');}).length:0;
+    return '<div class="mgci" id="mgci-'+c.id+'" onclick="openMsgClub('+c.id+')"><div class="mgcav" style="background:'+CC[c.cat]+'18">'+c.emoji+'</div><div style="flex:1;min-width:0"><div class="mgcn">'+c.name+'</div><div style="font-size:10px;color:var(--muted)">'+c.school+'</div></div>'+(unread>0?'<div class="mgub">'+unread+'</div>':'')+'</div>';
+  }).join('');
+}
+function openMsgClub(id){
+  curMsgClub=id;
+  document.querySelectorAll('.mgci').forEach(function(el){el.classList.remove('act');});
+  var item=document.getElementById('mgci-'+id);if(item)item.classList.add('act');
+  var club=msgStore[id];if(!club)return;
+  document.getElementById('mgempty').style.display='none';
+  var ap=document.getElementById('mgactive');ap.style.display='flex';
+  document.getElementById('mgpico').textContent=club.emoji;
+  document.getElementById('mgpti').textContent=club.name;
+  document.getElementById('mgpsu').textContent=club.cat.charAt(0).toUpperCase()+club.cat.slice(1)+' · '+club.school;
+  renderMsgs(id);
+}
+function renderMsgs(id){
+  var club=msgStore[id];if(!club)return;
+  var bd=document.getElementById('mgbody');
+  bd.innerHTML=club.messages.map(function(m){
+    var isMe=(role==='club_head'&&m.from==='club_head')||(role!=='club_head'&&m.from==='user');
+    var isClub=m.from==='club';
+    var fromName=m.from.startsWith('student:')?m.from.split(':')[1]:'';
+    return '<div style="display:flex;flex-direction:column;align-items:'+(isMe?'flex-end':'flex-start')+'">'+(fromName?'<div class="msender">'+fromName+'</div>':'')+'<div class="bubble '+(isMe?'bsent':'brecv')+'">'+m.text+'<div class="bmeta">'+m.time+'</div></div></div>';
+  }).join('');
+  bd.scrollTop=bd.scrollHeight;
+}
+function sendMsg(){
+  var inp=document.getElementById('mginput');
+  var txt=inp.value.trim();
+  if(!txt||!curMsgClub)return;
+  var club=msgStore[curMsgClub];
+  var now=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  var from=role==='club_head'?'club_head':'user';
+  club.messages.push({from:from,text:txt,time:now});
+  inp.value='';
+  renderMsgs(curMsgClub);
+  // Auto reply
+  if(role!=='club_head'){
+    setTimeout(function(){
+      var replies=['Thanks for reaching out! We\'ll get back to you soon.','Great question! Please join our next open session to learn more.','Thank you for your interest! Check Events page for upcoming opportunities.'];
+      club.messages.push({from:'club',text:replies[Math.floor(Math.random()*replies.length)],time:new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})});
+      renderMsgs(curMsgClub);
+    },1200);
+  }
+}
+
+// ═══════════ GAME ═══════════
+var GQ=[
+  {q:"Which club won Best Technical Club 2026?",hint:"They build robots and compete nationally.",opts:["AI Club","Robotics Club","The Hack Club","IEEE"],ans:1,em:"🤖"},
+  {q:"How many clubs does VIT Chennai have in 2026?",hint:"A proud milestone reached this year.",opts:["98","110","131","150"],ans:2,em:"🏛️"},
+  {q:"Which school does the Robotics Club belong to?",hint:"Think machines and manufacturing.",opts:["SCOPE","SMEC","SENSE","SELECT"],ans:1,em:"⚙️"},
+  {q:"Which chapter won an International Award?",hint:"World's leading engineering society.",opts:["ACM","SAE","IEEE CS","SPIE"],ans:2,em:"🌍"},
+  {q:"TEDxVIT falls under which category?",hint:"Ideas worth spreading.",opts:["Technical","Literary","Cultural","Social"],ans:2,em:"🎤"},
+  {q:"Which club is under V-SMART school?",hint:"Lights, camera, action!",opts:["Dance Club","VITC Film Society","Robotics Club","E-Cell"],ans:1,em:"🎬"},
+  {q:"What does E-Cell stand for?",hint:"Start something new!",opts:["Engineering Cell","Events Cell","Entrepreneurship Cell","Excellence Cell"],ans:2,em:"🚀"},
+  {q:"Which club hosts Nirvana cultural fest?",hint:"VIT Chennai's biggest cultural celebration.",opts:["Dance Club","TEDxVIT","Culture IT","Music Club"],ans:2,em:"🎭"},
+  {q:"How many Professional Chapters does VIT have?",hint:"Industry-affiliated student groups.",opts:["14","19","24","30"],ans:2,em:"🎓"},
+  {q:"AI Club belongs to which school?",hint:"Computer science is at the heart.",opts:["SENSE","SMEC","SCOPE","SAS"],ans:2,em:"🧠"},
+];
+var gameQs=[],cQ=0,gScore=0,answered2=false;
+function initGame(){
+  gScore=0;cQ=0;answered2=false;
+  gameQs=[...GQ].sort(function(){return Math.random()-.5;}).slice(0,10);
+  document.getElementById('gscore').textContent='0';
+  document.getElementById('gresult').style.display='none';
+  document.getElementById('gactive').style.display='block';
+  document.getElementById('gnxt').style.display='none';
+  loadQ();
+}
+function loadQ(){
+  if(cQ>=gameQs.length){showGResult();return;}
+  var q=gameQs[cQ];
+  document.getElementById('gpfill').style.width=(cQ/gameQs.length*100)+'%';
+  document.getElementById('gemoji').textContent=q.em;
+  document.getElementById('gq').textContent=q.q;
+  document.getElementById('ghint').textContent='💡 '+q.hint;
+  document.getElementById('gnxt').style.display='none';
+  answered2=false;
+  document.getElementById('gopts').innerHTML=q.opts.map(function(o,i){return '<div class="gopt" onclick="selAns(this,'+i+','+q.ans+')"><span style="width:24px;height:24px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">'+String.fromCharCode(65+i)+'</span>'+o+'</div>';}).join('');
+}
+function selAns(el,idx,cor){
+  if(answered2)return;answered2=true;
+  document.querySelectorAll('.gopt').forEach(function(o,i){if(i===cor)o.classList.add('cor');else if(i===idx&&i!==cor)o.classList.add('wrn');o.style.pointerEvents='none';});
+  if(idx===cor){gScore++;document.getElementById('gscore').textContent=gScore;showToast('✅','Correct! +1 · +50 XP 🎉');}
+  else{showToast('❌','Incorrect — try the next one!');}
+  document.getElementById('gnxt').style.display='block';
+}
+function nextQ(){cQ++;loadQ();}
+function showGResult(){
+  document.getElementById('gactive').style.display='none';
+  document.getElementById('gresult').style.display='block';
+  document.getElementById('gpfill').style.width='100%';
+  document.getElementById('grs').textContent=gScore+'/'+gameQs.length;
+  var pct=gScore/gameQs.length;
+  var ts=[[.4,'Keep exploring! 📚'],[.6,'Not bad! 🙂'],[.8,'Great job! 🎉'],[2,'Perfect score! 🏆']];
+  var ms=[[.4,'Head to Clubs Directory to learn more.'],[.6,'You know some clubs well!'],[.8,'You really know VIT Chennai!'],[2,"You're a true VIT Chennai expert!"]];
+  document.getElementById('grt').textContent=(ts.find(function(t){return pct<t[0];})||ts[3])[1];
+  document.getElementById('grm').textContent=(ms.find(function(m){return pct<m[0];})||ms[3])[1];
+}
+
+// ═══════════ TOAST ═══════════
+function showToast(icon,text){
+  document.getElementById('ti').textContent=icon;
+  document.getElementById('tt').textContent=text;
+  var t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3200);
+}
+
+// ═══════════ AI ASSISTANT ═══════════
+function toggleAI(){
+  aiOpen=!aiOpen;
+  document.getElementById('aipanel').classList.toggle('open',aiOpen);
+}
+var AIKB={
+  'top club':'🥇 Robotics Club is ranked #1 with a Pulse Score of 9,240! 18 events hosted and Best Technical Club 2026.',
+  'technical':'VIT Chennai has 35 technical clubs + 24 professional chapters = 59 tech-oriented groups. SCOPE school has the most.',
+  'upcoming':'Upcoming: Data Science Challenge (Apr 5), Literary Fest (Apr 12), SAE Auto Expo (Apr 18), VIT Fashion Week (Apr 25), Cloud Summit (May 2), NSS Day (May 15).',
+  'growth':'Participation up 34% this semester! Clubs grew from 98 in 2023 to 131 in 2026. Pulse Score at all-time high of 9,240 — up 18%.',
+  'awards':'89 awards won this year — 12 international, 31 national, 46 intra-VIT. IEEE CS and Robotics Club lead.',
+  'how many':'131 clubs and chapters across 12 schools — 35 technical, 22 cultural, 12 literary, 7 wellness, 12 social, 24 chapters.',
+  'leaderboard':'Top 3: 1. Robotics Club (9,240) 2. Culture IT (8,820) 3. IEEE CS (8,410).',
+  'pulse':'Campus Pulse Score combines events × participation × awards × growth. Currently 9,240 — up 18% this semester!',
+  'register':'Go to Events → Upcoming tab and click Register on any event. It marks you as registered instantly!',
+  'message':'Go to Messages in the sidebar to contact any club directly. Club heads will respond to your queries.',
+};
+function getAIResp(q){
+  var lq=q.toLowerCase();
+  for(var k in AIKB){if(lq.includes(k))return AIKB[k];}
+  var gen=['VIT Chennai has 131 clubs across 12 schools. What would you like to know more about?','Based on trends, technical clubs are driving the most growth. The AI Club and Robotics Club are ones to watch!','I can help with club rankings, event details, participation stats, or predictions. What are you curious about?','The Campus Pulse Score is 9,240 — up 18% this semester. The ecosystem is thriving!'];
+  return gen[Math.floor(Math.random()*gen.length)];
+}
+function sendAI(){
+  var inp=document.getElementById('aiinput');var txt=inp.value.trim();if(!txt)return;
+  var msgs=document.getElementById('aimsgs');
+  msgs.innerHTML+='<div class="aimsg usr">'+txt+'</div>';inp.value='';
+  var typing=document.createElement('div');typing.className='aimsg bot';typing.innerHTML='<div class="tdots"><span></span><span></span><span></span></div>';
+  msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(function(){
+    msgs.removeChild(typing);
+    msgs.innerHTML+='<div class="aimsg bot">'+getAIResp(txt)+'</div>';
+    msgs.scrollTop=msgs.scrollHeight;
+  },800+Math.random()*500);
+}
+function aiQ(t){document.getElementById('aiinput').value=t;sendAI();}
+
+// ═══════════ LOGOUT ═══════════
+function doLogout(){
+  uname='';role='student';uclub='';uschool='';
+  registeredEvents.clear();
+  document.getElementById('lemail').value='';document.getElementById('lpw').value='';
+  document.getElementById('lschool').value='';document.getElementById('lclub').value='';
+  document.querySelectorAll('.rchip').forEach(function(c){c.classList.remove('active');});
+  document.querySelector('.rchip').classList.add('active');
+  msgStore={};curMsgClub=null;
+  navHist=[];curPage='landing';vHist=['dashboard'];
+  applyPage('landing');
+  showToast('👋','Signed out successfully');
+}
+
+// ═══════════ KONAMI ═══════════
+var ks=[],kc=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+document.addEventListener('keydown',function(e){
+  ks.push(e.key);if(ks.length>10)ks.shift();
+  if(ks.join(',')===kc.join(',')){document.getElementById('konami').classList.add('show');showToast('🎮','Easter Egg found! You legend.');}
+});
+var lc=0,lt;
+document.addEventListener('click',function(e){
+  if(e.target.closest('.slogo')||e.target.closest('.nlogo')||e.target.closest('.ll')){
+    lc++;clearTimeout(lt);lt=setTimeout(function(){lc=0;},1100);
+    if(lc>=5){document.getElementById('konami').classList.add('show');lc=0;}
+  }
+});
+</script>
+</body>
+</html>
